@@ -33,7 +33,8 @@ Presets: `paper` (warm white, serif titles), `night` (dark), `sky` (light blue),
 ```
 
 Colours are six-digit hex: `bg` and `ink` for the canvas, `panel` and `panelInk` for
-cards and controls, `accent`. `display` and `body` are CSS font lists. `displayFile`
+cards and controls, `accent`. `cards` is `soft` (default, rounded with a shadow) or
+`outlined` (square with an ink border). `display` and `body` are CSS font lists. `displayFile`
 and `bodyFile` embed a local `.woff2`, `.woff` or `.ttf`. Check that the font's
 licence allows embedding.
 

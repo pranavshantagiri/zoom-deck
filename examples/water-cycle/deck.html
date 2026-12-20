@@ -44,6 +44,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .list{font-size:36px;line-height:1.35;padding-left:1.15em;margin:0}.list li{margin:0 0 .5em}.list li::marker{color:var(--accent)}
 .backed{background:var(--panel);color:var(--panelInk);border-radius:20px;padding:26px 34px;box-shadow:0 10px 34px #0003}
 .list.backed{padding-left:calc(34px + 1.15em)}
+.outlined .card,.outlined .backed{border:4px solid;border-radius:6px;box-shadow:none}
+.outlined .card>div{padding:24px 28px 26px}
 button.el{box-shadow:0 10px 34px #0003,inset 0 0 0 4px var(--accent)}
 button.el.text{padding:18px 30px;border-radius:999px;background:var(--accent);color:var(--accentInk);font-weight:650;box-shadow:0 10px 34px #0003}
 .in>.float,img.float{animation:float 5s ease-in-out infinite}
@@ -71,7 +73,7 @@ body.bare #hud,body.bare #mini,body.wideview #mini{display:none}
 @media(prefers-reduced-motion:reduce){.el{transition:none}.in>*,img{animation:none!important}#world{transition:opacity .2s}#world.cut{opacity:0}}
 </style>
 </head>
-<body>
+<body class="soft">
 <main id="stage" aria-label="Presentation canvas"><div id="world"></div></main>
 <svg id="mini" aria-hidden="true"></svg>
 <p id="turn">Turn your phone sideways for larger text</p>

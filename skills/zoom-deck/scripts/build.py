@@ -161,8 +161,11 @@ class Deck:
         if name not in THEMES:
             self.err("theme", f'"{name}" is not a preset ({", ".join(THEMES)})')
             name = "paper"
+        self.cards = t.pop("cards", "soft")
+        if self.cards not in ("soft", "outlined"):
+            self.err("theme", f'"cards" is "{self.cards}", use soft or outlined')
         files = {k: t.pop(k) for k in ("displayFile", "bodyFile") if k in t}
-        self.unknown("theme", t, set(THEMES["paper"]) | {"preset", "displayFile", "bodyFile"})
+        self.unknown("theme", t, set(THEMES["paper"]) | {"preset", "cards", "displayFile", "bodyFile"})
         self.colours = {**THEMES[name], **{k: v for k, v in t.items() if k in THEMES["paper"]}}
         self.fonts = ""
         for key, src in files.items():
@@ -260,7 +263,7 @@ class Deck:
                        speed=d.get("speed", 1), notes=d.get("notes", ""), assets=self.assets)
         # "<" is escaped so no text in the deck can close the script element.
         text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-        parts = {"__LANG__": html.escape(d.get("lang", "en"), quote=True), "__TITLE__": html.escape(d["title"]), "__FONTS__": self.fonts,
+        parts = {"__LANG__": html.escape(d.get("lang", "en"), quote=True), "__TITLE__": html.escape(d["title"]), "__FONTS__": self.fonts, "__CARDS__": self.cards,
                  "__THEME__": ";".join(f"--{k}:{v}" for k, v in self.colours.items()), "__DECK__": text}
         return re.sub("|".join(parts), lambda m: parts[m[0]], TEMPLATE.read_text(encoding="utf-8"))
 

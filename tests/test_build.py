@@ -108,6 +108,12 @@ class BuildTest(unittest.TestCase):
         self.deck["theme"] = {"preset": "paper", "ink": "#dddddd"}
         self.warns("hard to read")
 
+    def test_card_style(self):
+        self.deck["theme"] = {"cards": "outlined"}
+        self.assertIn('<body class="outlined">', self.load().page())
+        self.deck["theme"] = {"cards": "glass"}
+        self.fails('"cards" is "glass"')
+
     def test_broken_file_writes_nothing(self):
         p = self.dir / "deck.json"
         p.write_text("{", encoding="utf-8")
