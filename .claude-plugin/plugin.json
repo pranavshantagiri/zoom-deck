@@ -1,0 +1,8 @@
+{
+  "name": "zoom-deck",
+  "version": "1.0.0",
+  "description": "Make zooming, Prezi-style presentations as one offline HTML file.",
+  "author": { "name": "zoom-deck contributors" },
+  "license": "MIT",
+  "keywords": ["presentation", "slides", "zoom", "prezi", "canvas"]
+}

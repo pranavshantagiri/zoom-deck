@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The deck may only use what is inside this file, so it works offline and never phones home. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Where rain comes from</title>
+<style>
+
+:root{--bg:#bfe3f2;--ink:#0d2b45;--panel:#ffffff;--panelInk:#0d2b45;--accent:#d9481f;--display:"Segoe UI Variable Display","Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;--body:"Segoe UI Variable Display","Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;--accentInk:#111111}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world>img,#trail{position:absolute;left:0;top:0;display:block;pointer-events:none}
+#trail{overflow:visible}
+/* Every frame is laid out on a 1600 x 900 board and scaled to its width on the canvas. */
+.frame{position:absolute;width:1600px;height:900px;transform-origin:0 0;color:var(--fi,var(--ink))}
+.frame.panel{background:var(--panel);--fi:var(--panelInk);border-radius:28px;box-shadow:0 18px 60px #0003}
+.frame>h2{position:absolute;margin:0;font:700 92px/1.04 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.el{position:absolute;margin:0;padding:0;border:0;background:none;text-align:left;visibility:hidden;opacity:0;
+ transform:var(--from,none) rotate(var(--r,0deg));
+ transition:opacity .55s var(--d,0s),transform .8s cubic-bezier(.2,.9,.25,1.12) var(--d,0s),visibility 0s var(--d,0s)}
+.el.in{visibility:visible;opacity:1;transform:rotate(var(--r,0deg))}
+.el[data-enter=up]{--from:translateY(90px)}.el[data-enter=left]{--from:translateX(-140px)}
+.el[data-enter=right]{--from:translateX(140px)}.el[data-enter=pop]{--from:scale(.6)}
+.el[data-enter=drop]{--from:translateY(-160px) rotate(7deg) scale(1.15)}
+.text{font-size:36px;line-height:1.42}
+.text p{margin:0 0 .6em}.text p:last-child{margin:0}
+.card{background:var(--panel);color:var(--panelInk);border-radius:20px;box-shadow:0 10px 34px #0003;overflow:hidden}
+.card>div{padding:28px 32px 30px}
+.card h3{margin:0 0 8px;font:700 38px/1.15 var(--display)}
+.card p{margin:0;font-size:30px;line-height:1.4}.card img{display:block;width:100%}
+.image img{display:block;width:100%;height:100%}
+.image.photo{background:#fff;padding:18px 18px 64px;box-shadow:0 12px 36px #0004}
+.image.round{border-radius:50%;overflow:hidden}.image.round img{object-fit:cover}
+.image figcaption{margin-top:12px;font-size:26px;line-height:1.3}.image.photo figcaption{color:#222;text-align:center}
+.stat b{display:block;font:800 150px/1 var(--display);letter-spacing:-.03em}
+.stat span{display:block;font-size:34px;line-height:1.3;margin-top:10px}
+.list{font-size:36px;line-height:1.35;padding-left:1.15em;margin:0}.list li{margin:0 0 .5em}.list li::marker{color:var(--accent)}
+.backed{background:var(--panel);color:var(--panelInk);border-radius:20px;padding:26px 34px;box-shadow:0 10px 34px #0003}
+.list.backed{padding-left:calc(34px + 1.15em)}
+button.el{box-shadow:0 10px 34px #0003,inset 0 0 0 4px var(--accent)}
+button.el.text{padding:18px 30px;border-radius:999px;background:var(--accent);color:var(--accentInk);font-weight:650;box-shadow:0 10px 34px #0003}
+.in>.float,img.float{animation:float 5s ease-in-out infinite}
+.in>.pulse,img.pulse{animation:pulse 3s ease-in-out infinite}
+.in>.spin,img.spin{animation:spin 40s linear infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#hud{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;background:var(--panel);color:var(--panelInk)}
+#hud button{height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;background:none;font-size:16px;font-weight:600}
+#hud button[aria-pressed=true]{background:var(--accent);color:var(--accentInk)}
+@media(hover:hover){#hud button:hover{background:var(--accent);color:var(--accentInk)}}
+#hud button:disabled{opacity:.35;cursor:default;background:none;color:inherit}
+#count{font-size:16px;min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
+#bar{position:absolute;left:0;top:0;height:4px;background:var(--accent);transition:width .4s}
+#mini{position:fixed;right:14px;top:14px;width:210px;background:var(--panel);border-radius:10px;box-shadow:0 4px 18px #0004;cursor:pointer}
+#mini rect{vector-effect:non-scaling-stroke}
+#notes{position:fixed;left:14px;right:14px;bottom:74px;max-width:760px;max-height:34vh;margin:auto;overflow:auto;padding:16px 20px;border-radius:12px;background:var(--panel);color:var(--panelInk);box-shadow:0 4px 22px #0005;font-size:18px;line-height:1.5;white-space:pre-line}
+#turn{display:none;position:fixed;top:14px;left:14px;right:14px;margin:auto;width:max-content;max-width:calc(100% - 28px);padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--panelInk);font-size:15px}
+[hidden]{display:none!important}
+body.bare #hud,body.bare #mini,body.wideview #mini{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){#mini,.wide{display:none!important}}
+@media(max-width:640px) and (orientation:portrait){#turn{display:block}}
+@media(prefers-reduced-motion:reduce){.el{transition:none}.in>*,img{animation:none!important}#world{transition:opacity .2s}#world.cut{opacity:0}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Presentation canvas"><div id="world"></div></main>
+<svg id="mini" aria-hidden="true"></svg>
+<p id="turn">Turn your phone sideways for larger text</p>
+<aside id="notes" hidden aria-label="Speaker notes"></aside>
+<nav id="hud" aria-label="Presentation controls"><div id="bar"></div>
+<button id="prev">Back</button><span id="count"></span><button id="next">Next</button>
+<button id="map" aria-pressed="false">Map</button>
+<button id="note" class="wide" aria-pressed="false">Notes</button>
+<button id="full" class="wide">Full screen</button></nav>
+<div id="say" class="sr" aria-live="polite"></div>
+<script type="application/json" id="deck">{"title":"Where rain comes from","world":{"w":6400,"h":3600,"background":"world.svg","decor":[{"src":"sun.svg","x":1420,"y":90,"w":620,"motion":"pulse"},{"src":"drop.svg","x":1500,"y":2610,"w":150}]},"frames":[{"id":"title","title":"Where does rain come from?","x":160,"y":620,"w":1640,"titleBox":{"x":90,"y":170,"w":1150,"size":132},"elements":[{"type":"text","x":96,"y":480,"w":900,"size":42,"text":"The same water has been going round for billions of years. Let's follow it once."},{"type":"text","x":96,"y":660,"w":400,"text":"Start at the sea","goto":"evaporation","enter":"pop","step":1}],"notes":"One loop, five places. Every place is on the picture they just saw."},{"id":"evaporation","title":"The sun lifts water off the sea","x":160,"y":2160,"w":1700,"ink":"#ffffff","titleBox":{"w":1000},"elements":[{"type":"stat","x":96,"y":330,"w":520,"value":"97%","label":"of Earth's water is in the oceans","enter":"left"},{"type":"card","x":680,"y":340,"w":520,"title":"Evaporation","text":"Warm water at the surface turns into vapour you can't see. The salt stays behind.","enter":"drop","rotate":-2},{"type":"text","x":96,"y":680,"w":620,"text":"Dive into a single drop","goto":"inside-a-drop","enter":"pop","step":1}],"notes":"Press Next once for the button, then again to dive into the drop on the right."},{"id":"inside-a-drop","title":"Inside one drop","x":1534,"y":2700,"w":82,"ink":"#0d2b45","titleBox":{"x":200,"y":90,"w":1200,"size":96,"align":"center"},"elements":[{"type":"image","x":250,"y":290,"w":440,"src":"molecule.svg","alt":"A water molecule: one oxygen atom with two hydrogen atoms","enter":"pop","motion":"float"},{"type":"text","x":780,"y":330,"w":600,"size":40,"text":"Water is **two hydrogen atoms and one oxygen atom**.\nHeat makes the molecules move faster until some break free into the air.","enter":"right"}],"notes":"This frame is about 20 times smaller than the last one. Next zooms straight back out."},{"id":"condensation","title":"High up, it cools into cloud","x":2400,"y":260,"w":1640,"titleBox":{"x":200,"y":190,"w":1150},"elements":[{"type":"card","x":200,"y":440,"w":560,"title":"Condensation","text":"Vapour cools and gathers on specks of dust, smoke or sea salt.","enter":"drop","rotate":-2},{"type":"card","x":830,"y":470,"w":560,"title":"Tiny droplets","text":"Each is so small that rising air is enough to hold it up.","enter":"drop","rotate":2,"step":1}],"notes":"A cloud isn't vapour. It's liquid droplets or ice."},{"id":"rain","title":"Droplets join up and fall","x":4480,"y":820,"w":1640,"titleBox":{"x":90,"y":60,"w":1100},"elements":[{"type":"stat","x":90,"y":320,"w":720,"backed":true,"value":"1 million","label":"cloud droplets, roughly, make one raindrop","enter":"left"},{"type":"card","x":900,"y":360,"w":560,"title":"Precipitation","text":"Mountains push damp air upwards. It cools, and the rain falls on this side.","enter":"drop","rotate":2}],"notes":"Rain, snow, sleet and hail are all precipitation."},{"id":"river","title":"Most of the trip home is downhill","x":2620,"y":1480,"w":1560,"titleBox":{"w":1200,"size":84},"elements":[{"type":"list","x":96,"y":330,"w":700,"size":40,"items":["Streams join into rivers","Rivers fill lakes and reservoirs","The rest reaches the sea"],"enter":"left"},{"type":"card","x":960,"y":330,"w":520,"title":"Runoff","text":"Water that flows over land instead of soaking in.","enter":"drop","rotate":-2,"step":1}],"notes":"Ask which river is nearest to the room."},{"id":"groundwater","title":"Some of it goes underground","x":4420,"y":2600,"w":1640,"ink":"#ffffff","elements":[{"type":"stat","x":96,"y":280,"w":600,"value":"~30%","label":"of Earth's fresh water is underground","enter":"left"},{"type":"card","x":860,"y":290,"w":600,"title":"Groundwater","text":"It seeps between grains of soil and rock, and can stay there for days or for thousands of years.","enter":"drop","rotate":2}],"notes":"Last stop. Next pulls back to the whole loop: trace it once more with your hand."}],"path":["overview","title","evaporation","inside-a-drop","evaporation","condensation","rain","river","groundwater","overview"],"trail":false,"speed":1,"notes":"Start wide. Ask the room where they think the rain outside was last month.","assets":{"world.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAwIDM2MDAiIHdpZHRoPSI2NDAwIiBoZWlnaHQ9IjM2MDAiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4ZmQwZWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMmY0ZjciLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzZWEiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZjdmYTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYzNmNjMiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJlYXJ0aCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdhNTEzNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRhMmYyMiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NDAwIiBoZWlnaHQ9IjIzMDAiIGZpbGw9InVybCgjc2t5KSIvPgogIDwhLS0gZmFyIGhpbGxzIC0tPgogIDxwYXRoIGQ9Ik0xNTAwIDIxMjBDMjAwMCAxODAwIDI1MDAgMTkwMCAyOTAwIDE5NjBTMzcwMCAxNTAwIDQyMDAgMTYwMCA1NDAwIDE1MDAgNjQwMCAxNTAwVjI0MDBIMTUwMFoiIGZpbGw9IiNiNGQ5ZDMiLz4KICA8IS0tIG1vdW50YWlucyAtLT4KICA8cGF0aCBkPSJNMzcwMCAyMzAwIDQ1NjAgMTMzMCA0ODAwIDE1NjAgNTMzMCA4MDAgNTgwMCAxNDAwIDYwNTAgMTIwMCA2NDAwIDE1NjBWMjUwMEgzNzAwWiIgZmlsbD0iIzZmOWFhMyIvPgogIDxwYXRoIGQ9Ik01MzMwIDgwMCA1ODAwIDE0MDAgNjA1MCAxMjAwIDY0MDAgMTU2MFYyNTAwSDU0MjBMNTUwMCAxOTAwIDUyNjAgMTUwMFoiIGZpbGw9IiM1NTdmOGIiLz4KICA8cGF0aCBkPSJNNTMzMCA4MDAgNTEzMCAxMDg3IDUyNDAgMTE1MCA1MzEwIDEwNjAgNTQwMCAxMTkwIDU0ODAgMTA4MCA1NTYwIDEwOTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTQ1NjAgMTMzMCA0NDQwIDE0NjUgNDUzMCAxNTAwIDQ1OTAgMTQ0MCA0NjgwIDE1MDAgNDcxNCAxNDc3WiIgZmlsbD0iI2ZmZiIvPgogIDwhLS0gbGFuZCAtLT4KICA8cGF0aCBkPSJNMTc1MCAyNDIwQzIyMDAgMjE1MCAyNzAwIDIwODAgMzMwMCAyMTMwUzQzMDAgMjI0MCA0OTAwIDIxODAgNTkwMCAyMTAwIDY0MDAgMjE2MFYyNzAwSDE3MDBaIiBmaWxsPSIjYTlkMDhlIi8+CiAgPHBhdGggZD0iTTE2NTAgMjU2MEMyMzAwIDIzNjAgMzEwMCAyNDAwIDM5MDAgMjQ0MFM1NTAwIDIzODAgNjQwMCAyNDIwVjM2MDBIMTIwMFYyNTYwWiIgZmlsbD0idXJsKCNlYXJ0aCkiLz4KICA8cGF0aCBkPSJNMTY1MCAyNTYwQzIzMDAgMjM2MCAzMTAwIDI0MDAgMzkwMCAyNDQwUzU1MDAgMjM4MCA2NDAwIDI0MjBWMjUwMEM1NTAwIDI0NjAgNDcwMCAyNTQwIDM5MDAgMjUyMFMyMzAwIDI0NDAgMTYwMCAyNjUwWiIgZmlsbD0iIzZlYTM1YSIvPgogIDwhLS0gcml2ZXIgLS0+CiAgPHBhdGggZD0iTTQ3MDAgMTk5MEM0NTAwIDIxMzAgNDMwMCAyMDYwIDQwODAgMjE2MFMzNjUwIDIyMTAgMzQwMCAyMjkwIDI3MDAgMjMwMCAyNDAwIDI0MDAgMjAwMCAyNDQwIDE3MDAgMjU2MEwxNjAwIDI2NTBDMjAwMCAyNTYwIDIzMDAgMjUzMCAyNTYwIDI0NzBTMzIwMCAyNDIwIDM1NjAgMjM0MCA0MDAwIDIyODAgNDIyMCAyMjEwIDQ1NjAgMjE5MCA0NzgwIDIwMTBaIiBmaWxsPSIjM2Y5Y2M0Ii8+CiAgPCEtLSBhcXVpZmVyIC0tPgogIDxwYXRoIGQ9Ik0zNTAwIDMwMDBDNDAwMCAyODgwIDQ2MDAgMjk2MCA1MjAwIDI5MjBTNjEwMCAyODgwIDY0MDAgMjkyMFYzNjAwSDMzMDBaIiBmaWxsPSIjMjM2MDdmIi8+CiAgPGcgZmlsbD0iIzBmM2Y1YSIgb3BhY2l0eT0iLjU1Ij48Y2lyY2xlIGN4PSIzNzAwIiBjeT0iMzI1MCIgcj0iNzAiLz48Y2lyY2xlIGN4PSIzOTYwIiBjeT0iMzQyMCIgcj0iOTUiLz48Y2lyY2xlIGN4PSI0MjAwIiBjeT0iMzE4MCIgcj0iNjAiLz48Y2lyY2xlIGN4PSI0MzYwIiBjeT0iMzQ3MCIgcj0iNjAiLz48Y2lyY2xlIGN4PSI2MjAwIiBjeT0iMzE4MCIgcj0iOTAiLz48Y2lyY2xlIGN4PSI2MjQwIiBjeT0iMzQ2MCIgcj0iNjAiLz48L2c+CiAgPGcgc3Ryb2tlPSIjOGNjN2RlIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNDYiPjxwYXRoIGQ9Ik00MjYwIDI1MjBWMjkwME00MzQwIDI1NDBWMjkwME02MTgwIDI0ODBWMjg2ME02MjYwIDI0OTBWMjg2MCIvPjwvZz4KICA8IS0tIHNlYSAtLT4KICA8cGF0aCBkPSJNMCAyMTQwQzMwMCAyMTAwIDUwMCAyMTgwIDgwMCAyMTQwUzE1MDAgMjEyMCAxOTYwIDIyNTBDMTkwMCAyNTAwIDE3MDAgMjU2MCAxNjQwIDI4MDBTMTUwMCAzMzAwIDE1MDAgMzYwMEgwWiIgZmlsbD0idXJsKCNzZWEpIi8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGZkM2U4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42Ij48cGF0aCBkPSJNNjAgMjIzMHE2MC0zMCAxMjAgMHQxMjAgMCIvPjxwYXRoIGQ9Ik02MjAgMjIwNXE2MC0zMCAxMjAgMHQxMjAgMCIvPjxwYXRoIGQ9Ik0xMzgwIDIyMjVxNjAtMzAgMTIwIDB0MTIwIDAiLz48L2c+CiAgPGcgZmlsbD0iIzBhMzQ1MiI+PHBhdGggZD0iTTI0MCAzNDIwcTkwLTcwIDE5MCAwbDYwLTQ1djkwbC02MC00NXEtMTAwIDcwLTE5MCAwWiIvPjxwYXRoIGQ9Ik05MDAgMzMyMHE2MC00NiAxMjYgMGw0MC0zMHY2MGwtNDAtMzBxLTY2IDQ2LTEyNiAwWiIvPjwvZz4KICA8IS0tIHJpc2luZyB2YXBvdXIgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSI+PHBhdGggZD0iTTIwNTAgMjA4MHEtNjAtOTAgMC0xODB0MC0xODAgMC0xODAiLz48cGF0aCBkPSJNMjE3MCAxOTkwcS02MC05MCAwLTE4MHQwLTE4MCAwLTE4MCIvPjxwYXRoIGQ9Ik0yMjkwIDE5MDBxLTYwLTkwIDAtMTgwdDAtMTgwIDAtMTgwIi8+PC9nPgogIDwhLS0gYmlnIGNsb3VkIC0tPgogIDxwYXRoIGQ9Ik0yNDIwIDExNjBjLTE2MCAwLTI0MC0xMTAtMjMwLTIzMCAxMC0xMzAgMTIwLTIxMCAyNDAtMjAwIDIwLTIzMCAyMDAtMzkwIDQ0MC00MDAgMTIwLTExMCA0MjAtMTYwIDYyMC0yMCAyNDAtMzAgNDQwIDExMCA0NzAgMzIwIDE5MC0xMCAzMjAgMTMwIDMwMCAzMDAtMjAgMTYwLTE1MCAyMzAtMjkwIDIzMFoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjE5MCA5MzBjMCAxMzAgOTAgMjMwIDIzMCAyMzBoMTU1MGMxNDAgMCAyNzAtNzAgMjkwLTIzMC04MCA5MC0xOTAgMTEwLTMxMCAxMDAtMjAwIDYwLTQyMCA3MC02MjAgMjAtMjYwIDYwLTQ4MCA1MC03MDAtMTAtMTgwIDMwLTM0MCAxMC00NDAtMTEwWiIgZmlsbD0iI2Q3ZTdlZiIvPgogIDwhLS0gcmFpbiBjbG91ZCAtLT4KICA8cGF0aCBkPSJNNDQyMCA2MjBjLTExMCAwLTE3MC04MC0xNjAtMTY1IDgtOTAgODUtMTQ1IDE3MC0xNDAgMjAtMTYwIDE2MC0yNTAgMzIwLTIzMCAxMjAtOTAgMzMwLTcwIDQyMCA2MCAxMjAtNjAgMjkwLTEwIDMzMCAxMjAgMTUwLTQwIDMwMCA2MCAzMDAgMTkwIDAgMTEwLTkwIDE2NS0xOTAgMTY1WiIgZmlsbD0iIzhhYTNiMSIvPgogIDxwYXRoIGQ9Ik00MjYwIDQ1NWMwIDk1IDYwIDE2NSAxNjAgMTY1aDExOTBjMTAwIDAgMTkwLTU1IDE5MC0xNjUtNjAgNzAtMTUwIDgwLTI0MCA3MC0xNjAgNTAtMzMwIDQwLTQ4MCAxMC0xOTAgNDAtMzYwIDQwLTUyMC01LTEyMCAzMC0yNDAgMTAtMzAwLTc1WiIgZmlsbD0iIzZjODc5NiIvPgogIDxnIHN0cm9rZT0iIzNmOGZiNSIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNNDQ2MCA2NzBsLTMwIDkwTTQ2NjAgNjcwbC0zMCA5ME00ODYwIDY3MGwtMzAgOTBNNTA2MCA2NzBsLTMwIDkwTTUyNjAgNjcwbC0zMCA5ME01NDYwIDY3MGwtMzAgOTBNNTY0MCA2NzBsLTMwIDkwTTQ0MDAgODMwbC0zMCA5ME02MjIwIDkwMGwtMzAgOTBNNjI4MCAxMDgwbC0zMCA5ME00NDIwIDEwNjBsLTMwIDkwIi8+PC9nPgogIDwhLS0gdHJlZXMgLS0+CiAgPGcgZmlsbD0iIzNkN2E0YiI+PHBhdGggZD0iTTIwNjAgMjQ0MGw2MC0xOTAgNjAgMTkwWk0yMTgwIDI0MTBsNTAtMTUwIDUwIDE1MFpNNDg2MCAyMjAwbDYwLTE5MCA2MCAxOTBaTTUwMDAgMjIwMGw0Ni0xNDAgNDYgMTQwWk01NzYwIDIxNjBsNjAtMTkwIDYwIDE5MFpNNjEwMCAyMTcwbDYwLTE5MCA2MCAxOTBaIi8+PC9nPgo8L3N2Zz4K","sun.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MjAgNjIwIj48ZyBzdHJva2U9IiNmNmI3M2MiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTMxMCAzMHY3ME0zMTAgNTIwdjcwTTMwIDMxMGg3ME01MjAgMzEwaDcwTTExMiAxMTJsNTAgNTBNNDU4IDQ1OGw1MCA1ME0xMTIgNTA4bDUwLTUwTTQ1OCAxNjJsNTAtNTAiLz48L2c+PGNpcmNsZSBjeD0iMzEwIiBjeT0iMzEwIiByPSIxNjUiIGZpbGw9IiNmZmQ0NWUiLz48cGF0aCBkPSJNMzEwIDE0NWExNjUgMTY1IDAgMCAxIDAgMzMwIDIxMCAyMTAgMCAwIDAgMC0zMzBaIiBmaWxsPSIjZjZiNzNjIi8+PC9zdmc+Cg==","drop.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTAgMTkwIj48cGF0aCBkPSJNNzUgNEM5OCA0NCAxNDYgODQgMTQ2IDEyMmE3MSA2NiAwIDAgMS0xNDIgMEM0IDg0IDUyIDQ0IDc1IDRaIiBmaWxsPSIjZDlmMWZhIi8+PHBhdGggZD0iTTEzMCA5MmMyNCA1MC02IDk0LTU1IDk0IDcwIDggOTItNTAgNTUtOTRaIiBmaWxsPSIjOWZkNWVhIi8+PC9zdmc+Cg==","molecule.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NDAgNDAwIj48ZyBzdHJva2U9IiMwZDJiNDUiIHN0cm9rZS13aWR0aD0iMTgiPjxwYXRoIGQ9Ik0yMjAgMTYwIDkwIDMwME0yMjAgMTYwbDEzMCAxNDAiLz48L2c+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTUwIiByPSIxMTIiIGZpbGw9IiNkOTQ4MWYiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjMwNiIgcj0iNzAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzBkMmI0NSIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMzUyIiBjeT0iMzA2IiByPSI3MCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMGQyYjQ1IiBzdHJva2Utd2lkdGg9IjgiLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+PHRleHQgeD0iMjIwIiB5PSIxODQiIGZvbnQtc2l6ZT0iOTYiIGZpbGw9IiNmZmYiPk88L3RleHQ+PHRleHQgeD0iODgiIHk9IjMzMSIgZm9udC1zaXplPSI3MCIgZmlsbD0iIzBkMmI0NSI+SDwvdGV4dD48dGV4dCB4PSIzNTIiIHk9IjMzMSIgZm9udC1zaXplPSI3MCIgZmlsbD0iIzBkMmI0NSI+SDwvdGV4dD48L2c+PC9zdmc+Cg=="}}</script>
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+const deck=JSON.parse($("deck").textContent),A=deck.assets,W=deck.world,HUD=60;
+const stage=$("stage"),world=$("world"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const make=(tag,cls,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(parent)parent.append(e);return e};
+// Text is always inserted as text. Only **bold** is understood.
+const write=(e,s)=>{String(s).split("**").forEach((t,i)=>{if(i%2)make("strong","",e).textContent=t;else e.append(t)});return e};
+const picture=(src,alt,parent)=>{const i=make("img","",parent);i.src=A[src];i.alt=alt||"";i.draggable=false;return i};
+
+/* ---------- build the canvas ---------- */
+world.style.width=W.w+"px";world.style.height=W.h+"px";
+if(W.background){const i=picture(W.background,"",world);i.style.width=W.w+"px";i.style.height=W.h+"px"}
+for(const d of W.decor||[]){const i=picture(d.src,"",world);Object.assign(i.style,{left:d.x+"px",top:d.y+"px",width:d.w+"px"});if(d.motion)i.classList.add(d.motion)}
+const frames=new Map();
+// Larger frames first, so a frame nested inside another ends up on top.
+for(const f of [...deck.frames].sort((a,b)=>b.w-a.w)){
+  const k=f.w/1600,e=make("section","frame"+(f.panel?" panel":""),world);
+  e.setAttribute("aria-label",f.title);e.inert=true;
+  e.style.transform=`translate(${f.x}px,${f.y}px) scale(${k})`;
+  if(f.ink)e.style.setProperty("--fi",f.ink);
+  if(!f.hideTitle){const h=write(make("h2","",e),f.title),t=f.titleBox||{};
+    Object.assign(h.style,{left:(t.x??90)+"px",top:(t.y??70)+"px",width:(t.w??1420)+"px",fontSize:(t.size??92)+"px",textAlign:t.align||"left"})}
+  const els=(f.elements||[]).map((o,i)=>{
+    const n=make(o.goto?"button":o.type==="image"?"figure":o.type==="list"?"ul":"div","el "+o.type+(o.style?" "+o.style:"")+(o.backed?" backed":""),e);
+    Object.assign(n.style,{left:o.x+"px",top:o.y+"px",width:o.w+"px"});if(o.goto&&o.type==="text"){n.style.width="max-content";n.style.maxWidth=o.w+"px"}if(o.h)n.style.height=o.h+"px";
+    if(o.rotate)n.style.setProperty("--r",o.rotate+"deg");if(o.size)n.style.fontSize=o.size+"px";if(o.align)n.style.textAlign=o.align;
+    n.dataset.enter=o.enter||"up";n.dataset.step=o.step||0;
+    if(o.type==="text")for(const p of String(o.text).split("\n"))write(make(o.goto?"span":"p","",n),p);
+    if(o.type==="list")for(const p of o.items)write(make("li","",n),p);
+    if(o.type==="stat"){make("b","",n).textContent=o.value;write(make("span","",n),o.label)}
+    if(o.type==="card"){if(o.src)picture(o.src,o.alt,n);const b=make("div","",n);if(o.title)write(make("h3","",b),o.title);if(o.text)write(make("p","",b),o.text)}
+    if(o.type==="image"){const i=picture(o.src,o.alt,n);if(o.caption)write(make("figcaption","",n),o.caption);if(o.motion)i.classList.add(o.motion)}
+    if(o.goto)n.addEventListener("click",ev=>{ev.stopPropagation();if(!moved)visit(o.goto)});
+    return n});
+  frames.set(f.id,{...f,h:f.w*9/16,e,els,last:Math.max(0,...(f.elements||[]).map(o=>o.step||0)),step:-1});
+}
+const stops=deck.path;
+if(deck.trail){ // dashed lines from the edge of each stop to the edge of the next
+  const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),p=document.createElementNS("http://www.w3.org/2000/svg","path");
+  s.id="trail";s.setAttribute("width",W.w);s.setAttribute("height",W.h);
+  const c=stops.filter(i=>i!=="overview").map(i=>frames.get(i));let line="";
+  const way=(a,b)=>{const dx=b.x+b.w/2-a.x-a.w/2,dy=b.y+b.h/2-a.y-a.h/2,out=f=>1.06*Math.min(f.w/2/Math.abs(dx),f.h/2/Math.abs(dy)),s=out(a),e=1-out(b);
+    if(s<e)line+=`M${a.x+a.w/2+dx*s} ${a.y+a.h/2+dy*s}L${a.x+a.w/2+dx*e} ${a.y+a.h/2+dy*e}`};
+  c.slice(1).forEach((f,i)=>way(c[i],f));
+  p.setAttribute("d",line);p.setAttribute("fill","none");p.setAttribute("stroke","var(--accent)");
+  p.setAttribute("stroke-width",W.w/500);p.setAttribute("stroke-dasharray",`${W.w/160} ${W.w/200}`);p.setAttribute("stroke-linecap","round");s.append(p);
+  world.insertBefore(s,world.querySelector(".frame"));
+}
+
+/* ---------- camera: [centre x, centre y, width of canvas in view] ---------- */
+let view=[W.w/2,W.h/2,W.w],raf=0,flying=false,at=0,here="overview",free=false,moved=false;
+const room=()=>[innerWidth,innerHeight-(document.body.classList.contains("bare")?0:HUD)];
+const fit=(x,y,w,h,pad)=>{const [vw,vh]=room();return [x+w/2,y+h/2,vw/Math.min(vw/(w*pad),vh/(h*pad))]};
+const target=id=>{if(id==="overview")return fit(0,0,W.w,W.h,1.02);const f=frames.get(id);return fit(f.x,f.y,f.w,f.h,1.04)};
+function draw(){
+  const [vw,vh]=room(),s=vw/view[2];
+  world.style.transform=`translate(${vw/2-view[0]*s}px,${vh/2-view[1]*s}px) scale(${s})`;
+  const h=view[2]*vh/vw;eye.setAttribute("x",view[0]-view[2]/2);eye.setAttribute("y",view[1]-h/2);eye.setAttribute("width",view[2]);eye.setAttribute("height",h);
+}
+// van Wijk & Nuij, "Smooth and efficient zooming and panning" (2003): on a long
+// trip the camera pulls back, travels, then closes in. S is the perceived length.
+function flight(a,b){
+  const r=1.42,[x0,y0,w0]=a,[x1,y1,w1]=b,dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);
+  if(d<w0*1e-6){const S=Math.log(w1/w0)/r;return {S:Math.abs(S),at:t=>[x0+t*dx,y0+t*dy,w0*Math.exp(r*t*S)]}}
+  const g=w1*w1-w0*w0,q=r**4*d*d,r0=-Math.asinh((g+q)/(2*w0*r*r*d)),r1=-Math.asinh((g-q)/(2*w1*r*r*d)),S=(r1-r0)/r,c=Math.cosh(r0);
+  return {S,at:t=>{const m=r*t*S+r0,u=w0/(r*r*d)*(c*Math.tanh(m)-Math.sinh(r0));return [x0+u*dx,y0+u*dy,w0*c/Math.cosh(m)]}};
+}
+function fly(to,done){
+  const cutIn=flying;cancelAnimationFrame(raf);
+  const end=()=>{view=to;flying=false;draw();done&&done()};
+  if(calm.matches){flying=false;world.classList.add("cut");view=to;draw();requestAnimationFrame(()=>world.classList.remove("cut"));done&&done();return}
+  const p=flight(view,to);if(p.S<1e-4)return end();
+  const ms=clamp(p.S*620,450,2600)/(deck.speed||1);let t0;flying=true;
+  // Interrupting a flight starts the new one at speed, so it never stalls.
+  const ease=cutIn?t=>1-(1-t)**3:t=>t<.5?4*t**3:1-(2-2*t)**3/2;
+  const tick=now=>{t0??=now;const t=(now-t0)/ms;if(t>=1)return end();view=p.at(ease(t));draw();raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+
+/* ---------- moving through the deck ---------- */
+function reveal(f,step){let n=0;for(const e of f.els)if(+e.dataset.step<=step&&!e.classList.contains("in")){e.style.setProperty("--d",n++*.13+"s");e.classList.add("in")}f.step=Math.max(f.step,step)}
+function visit(id,all){
+  here=id;free=false;
+  for(const [k,f] of frames)f.e.inert=k!==id;
+  const f=frames.get(id);
+  if(f&&all)reveal(f,f.last);
+  fly(target(id),()=>{if(f&&here===id)reveal(f,Math.max(0,f.step))});
+  const k=stops.indexOf(id);if(k>=0&&stops[at]!==id)at=k;
+  $("say").textContent=f?f.title:"Overview of the whole canvas";
+  try{history.replaceState(null,"","#"+id)}catch{}
+  status();
+}
+function next(){const f=frames.get(here);if(free)return visit(here);
+  if(f&&f.step<f.last&&!flying){reveal(f,f.step+1);return status()}
+  if(at<stops.length-1){at++;visit(stops[at])}}
+function prev(){if(free)return visit(here);if(here!==stops[at])return visit(stops[at]);if(at>0){at--;visit(stops[at],true)}}
+const toMap=()=>here==="overview"&&!free?visit(stops[at]==="overview"?stops[Math.min(at+1,stops.length-1)]:stops[at]):overview();
+function overview(){const keep=at;visit("overview");at=keep;status()}
+function status(){
+  const f=frames.get(here),more=f&&f.step<f.last;
+  $("count").textContent=`${at+1} of ${stops.length}`;$("bar").style.width=(at+1)/stops.length*100+"%";
+  $("prev").disabled=at===0&&here===stops[0];$("next").disabled=at===stops.length-1&&!more&&here===stops[at];
+  $("map").setAttribute("aria-pressed",here==="overview");document.body.classList.toggle("wideview",here==="overview"&&!free);
+  $("notes").textContent=f?f.notes||"No notes for this frame.":deck.notes||"This is the whole canvas.";
+  for(const r of $("mini").querySelectorAll("[data-id]"))r.setAttribute("fill-opacity",r.dataset.id===here?1:.3);
+}
+
+/* ---------- minimap ---------- */
+const mini=$("mini"),NS="http://www.w3.org/2000/svg";mini.setAttribute("viewBox",`0 0 ${W.w} ${W.h}`);
+for(const f of frames.values()){const r=document.createElementNS(NS,"rect");for(const k of ["x","y"])r.setAttribute(k,f[k]);r.setAttribute("width",f.w);r.setAttribute("height",f.h);r.setAttribute("rx",W.w/120);r.setAttribute("fill","var(--accent)");r.dataset.id=f.id;mini.append(r)}
+const eye=document.createElementNS(NS,"rect");eye.setAttribute("fill","none");eye.setAttribute("stroke","currentColor");eye.setAttribute("stroke-width",2);mini.style.color="var(--panelInk)";mini.append(eye);
+
+/* ---------- input ---------- */
+const toggle=(id,btn)=>{$(id).hidden=!$(id).hidden;$(btn).setAttribute("aria-pressed",!$(id).hidden)};
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+$("next").onclick=next;$("prev").onclick=prev;$("map").onclick=toMap;$("note").onclick=()=>toggle("notes","note");$("full").onclick=full;
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const b=e.target.closest?.("button");if(b&&(e.key===" "||e.key==="Enter"))return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  const act={ArrowRight:next,ArrowDown:next,PageDown:next," ":next,Enter:next,ArrowLeft:prev,ArrowUp:prev,PageUp:prev,Backspace:prev,
+    Home:()=>{at=0;visit(stops[0])},End:()=>{at=stops.length-1;visit(stops[at])},o:toMap,Escape:()=>here!=="overview"&&overview(),
+    n:()=>toggle("notes","note"),f:full,h:()=>{document.body.classList.toggle("bare");refit()}}[k];
+  if(act){e.preventDefault();act()}
+});
+const toWorld=(x,y)=>{const [vw,vh]=room(),s=vw/view[2];return [view[0]+(x-vw/2)/s,view[1]+(y-vh/2)/s]};
+function zoomAt(x,y,k){const a=toWorld(x,y),small=Math.min(W.w,...[...frames.values()].map(f=>f.w));view[2]=clamp(view[2]*k,small*.3,W.w*2);const b=toWorld(x,y);view[0]+=a[0]-b[0];view[1]+=a[1]-b[1];draw()}
+const grab=()=>{cancelAnimationFrame(raf);flying=false;view=[...view];free=true;document.body.classList.remove("wideview")};
+stage.addEventListener("wheel",e=>{e.preventDefault();grab();zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY*(e.deltaMode?30:1),-200,200)*.0018))},{passive:false});
+// Mouse: drag to pan. Touch: one finger swipes between stops, two fingers pan and pinch.
+const fingers=new Map();let from=null,pinched=false;
+stage.addEventListener("pointerdown",e=>{if(e.button)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size===1){from=[e.clientX,e.clientY,e.timeStamp];moved=false;pinched=false}else pinched=moved=true});
+addEventListener("pointermove",e=>{
+  const was=fingers.get(e.pointerId);if(!was)return;const now=[e.clientX,e.clientY];
+  if(!moved&&Math.hypot(now[0]-from[0],now[1]-from[1])>7){moved=true;if(e.pointerType==="mouse"){grab();stage.classList.add("drag")}}
+  if(moved&&(fingers.size===2||e.pointerType==="mouse")){
+    grab();const other=[...fingers].find(([i])=>i!==e.pointerId)?.[1],s=room()[0]/view[2],part=other?.5:1;
+    view[0]-=(now[0]-was[0])*part/s;view[1]-=(now[1]-was[1])*part/s;
+    if(other){const d=p=>Math.hypot(p[0]-other[0],p[1]-other[1])||1;zoomAt((now[0]+other[0])/2,(now[1]+other[1])/2,d(was)/d(now))}else draw();
+  }
+  fingers.set(e.pointerId,now);
+});
+const lift=e=>{if(!fingers.delete(e.pointerId))return;stage.classList.remove("drag");
+  if(e.type==="pointerup"&&e.pointerType!=="mouse"&&moved&&!pinched&&!fingers.size){const dx=e.clientX-from[0];if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-from[1]))dx<0?next():prev()}};
+addEventListener("pointerup",lift);addEventListener("pointercancel",lift);
+// Click a frame to fly to it; click the one you are on to continue.
+stage.addEventListener("click",e=>{
+  if(moved){moved=false;return}
+  const [x,y]=toWorld(e.clientX,e.clientY),hit=[...frames.values()].filter(f=>x>=f.x&&x<=f.x+f.w&&y>=f.y&&y<=f.y+f.h).sort((a,b)=>a.w-b.w)[0];
+  if(!hit)return here==="overview"?undefined:overview();
+  hit.id===here&&!free?next():visit(hit.id);
+});
+mini.addEventListener("click",e=>{const id=e.target.dataset?.id;id?visit(id):overview()});
+const refit=()=>{if(!free){cancelAnimationFrame(raf);flying=false;view=target(here);const f=frames.get(here);if(f)reveal(f,Math.max(0,f.step))}draw()};
+addEventListener("resize",refit);
+addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));if(id!==here&&(id==="overview"||frames.has(id)))visit(id)});
+
+/* ---------- layout check, for whoever builds the deck ---------- */
+// In the browser console: zoomDeck.audit() lists anything that spills out of
+// its frame or overlaps its neighbour.
+self.zoomDeck={visit,next,prev,state:()=>({here,at,flying,free,view:[...view]}),audit(){
+  const out=[];
+  for(const f of frames.values()){
+    const box=e=>{let x=0,y=0,n=e;while(n&&n!==f.e){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return {x,y,r:x+e.offsetWidth,b:y+e.offsetHeight,e}};
+    const all=[...f.e.children].map(box),name=b=>(b.e.tagName==="H2"?"title":b.e.className.split(" ")[1])+` "${(b.e.textContent||b.e.querySelector("img")?.alt||"").trim().slice(0,32)}"`;
+    all.forEach((a,i)=>{
+      if(a.x<-1||a.y<-1||a.r>1601||a.b>901)out.push(`${f.id}: ${name(a)} leaves the frame (bottom ${Math.round(a.b)} of 900, right ${Math.round(a.r)} of 1600)`);
+      for(const b of all.slice(i+1)){const w=Math.min(a.r,b.r)-Math.max(a.x,b.x),h=Math.min(a.b,b.b)-Math.max(a.y,b.y);if(w>12&&h>12)out.push(`${f.id}: ${name(a)} overlaps ${name(b)} by ${Math.round(w)} x ${Math.round(h)}`)}
+    });
+  }
+  return out;
+}};
+
+/* ---------- start ---------- */
+{const id=decodeURIComponent(location.hash.slice(1)),first=id==="overview"||frames.has(id)?id:stops[0];view=target(first);draw();visit(first)}
+}
+</script>
+</body>
+</html>

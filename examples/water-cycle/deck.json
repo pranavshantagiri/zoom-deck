@@ -1,0 +1,87 @@
+{
+  "title": "Where rain comes from",
+  "theme": { "preset": "sky", "accent": "#d9481f" },
+  "world": {
+    "w": 6400,
+    "h": 3600,
+    "background": "world.svg",
+    "decor": [
+      { "src": "sun.svg", "x": 1420, "y": 90, "w": 620, "motion": "pulse" },
+      { "src": "drop.svg", "x": 1500, "y": 2610, "w": 150 }
+    ]
+  },
+  "notes": "Start wide. Ask the room where they think the rain outside was last month.",
+  "path": ["overview", "title", "evaporation", "inside-a-drop", "evaporation", "condensation", "rain", "river", "groundwater", "overview"],
+  "frames": [
+    {
+      "id": "title", "title": "Where does rain come from?",
+      "x": 160, "y": 620, "w": 1640,
+      "titleBox": { "x": 90, "y": 170, "w": 1150, "size": 132 },
+      "elements": [
+        { "type": "text", "x": 96, "y": 480, "w": 900, "size": 42, "text": "The same water has been going round for billions of years. Let's follow it once." },
+        { "type": "text", "x": 96, "y": 660, "w": 400, "text": "Start at the sea", "goto": "evaporation", "enter": "pop", "step": 1 }
+      ],
+      "notes": "One loop, five places. Every place is on the picture they just saw."
+    },
+    {
+      "id": "evaporation", "title": "The sun lifts water off the sea",
+      "x": 160, "y": 2160, "w": 1700, "ink": "#ffffff",
+      "titleBox": { "w": 1000 },
+      "elements": [
+        { "type": "stat", "x": 96, "y": 330, "w": 520, "value": "97%", "label": "of Earth's water is in the oceans", "enter": "left" },
+        { "type": "card", "x": 680, "y": 340, "w": 520, "title": "Evaporation", "text": "Warm water at the surface turns into vapour you can't see. The salt stays behind.", "enter": "drop", "rotate": -2 },
+        { "type": "text", "x": 96, "y": 680, "w": 620, "text": "Dive into a single drop", "goto": "inside-a-drop", "enter": "pop", "step": 1 }
+      ],
+      "notes": "Press Next once for the button, then again to dive into the drop on the right."
+    },
+    {
+      "id": "inside-a-drop", "title": "Inside one drop",
+      "x": 1534, "y": 2700, "w": 82, "ink": "#0d2b45",
+      "titleBox": { "x": 200, "y": 90, "w": 1200, "size": 96, "align": "center" },
+      "elements": [
+        { "type": "image", "x": 250, "y": 290, "w": 440, "src": "molecule.svg", "alt": "A water molecule: one oxygen atom with two hydrogen atoms", "enter": "pop", "motion": "float" },
+        { "type": "text", "x": 780, "y": 330, "w": 600, "size": 40, "text": "Water is **two hydrogen atoms and one oxygen atom**.\nHeat makes the molecules move faster until some break free into the air.", "enter": "right" }
+      ],
+      "notes": "This frame is about 20 times smaller than the last one. Next zooms straight back out."
+    },
+    {
+      "id": "condensation", "title": "High up, it cools into cloud",
+      "x": 2400, "y": 260, "w": 1640,
+      "titleBox": { "x": 200, "y": 190, "w": 1150 },
+      "elements": [
+        { "type": "card", "x": 200, "y": 440, "w": 560, "title": "Condensation", "text": "Vapour cools and gathers on specks of dust, smoke or sea salt.", "enter": "drop", "rotate": -2 },
+        { "type": "card", "x": 830, "y": 470, "w": 560, "title": "Tiny droplets", "text": "Each is so small that rising air is enough to hold it up.", "enter": "drop", "rotate": 2, "step": 1 }
+      ],
+      "notes": "A cloud isn't vapour. It's liquid droplets or ice."
+    },
+    {
+      "id": "rain", "title": "Droplets join up and fall",
+      "x": 4480, "y": 820, "w": 1640,
+      "titleBox": { "x": 90, "y": 60, "w": 1100 },
+      "elements": [
+        { "type": "stat", "x": 90, "y": 320, "w": 720, "backed": true, "value": "1 million", "label": "cloud droplets, roughly, make one raindrop", "enter": "left" },
+        { "type": "card", "x": 900, "y": 360, "w": 560, "title": "Precipitation", "text": "Mountains push damp air upwards. It cools, and the rain falls on this side.", "enter": "drop", "rotate": 2 }
+      ],
+      "notes": "Rain, snow, sleet and hail are all precipitation."
+    },
+    {
+      "id": "river", "title": "Most of the trip home is downhill",
+      "x": 2620, "y": 1480, "w": 1560,
+      "titleBox": { "w": 1200, "size": 84 },
+      "elements": [
+        { "type": "list", "x": 96, "y": 330, "w": 700, "size": 40, "items": ["Streams join into rivers", "Rivers fill lakes and reservoirs", "The rest reaches the sea"], "enter": "left" },
+        { "type": "card", "x": 960, "y": 330, "w": 520, "title": "Runoff", "text": "Water that flows over land instead of soaking in.", "enter": "drop", "rotate": -2, "step": 1 }
+      ],
+      "notes": "Ask which river is nearest to the room."
+    },
+    {
+      "id": "groundwater", "title": "Some of it goes underground",
+      "x": 4420, "y": 2600, "w": 1640, "ink": "#ffffff",
+      "elements": [
+        { "type": "stat", "x": 96, "y": 280, "w": 600, "value": "~30%", "label": "of Earth's fresh water is underground", "enter": "left" },
+        { "type": "card", "x": 860, "y": 290, "w": 600, "title": "Groundwater", "text": "It seeps between grains of soil and rock, and can stay there for days or for thousands of years.", "enter": "drop", "rotate": 2 }
+      ],
+      "notes": "Last stop. Next pulls back to the whole loop: trace it once more with your hand."
+    }
+  ]
+}
