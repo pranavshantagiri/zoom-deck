@@ -1,0 +1,210 @@
+{
+  "title": "How deep is the sea?",
+  "theme": {
+    "preset": "paper",
+    "cards": "plain",
+    "ink": "#06283a",
+    "bg": "#e4d3bd",
+    "panel": "#fff6e6",
+    "panelInk": "#06283a",
+    "accent": "#ff6b4a",
+    "displayFile": "fonts/anybody.woff2",
+    "bodyFile": "fonts/familjen-grotesk.woff2"
+  },
+  "world": {
+    "w": 6400,
+    "h": 3600,
+    "background": "world.webp"
+  },
+  "frames": [
+    {
+      "id": "boat",
+      "title": "How deep is the sea?",
+      "x": 380,
+      "y": 0,
+      "w": 2100,
+      "ink": "#06283a",
+      "titleBox": {
+        "x": 760,
+        "y": 120,
+        "w": 760,
+        "size": 112
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 760,
+          "y": 385,
+          "w": 560,
+          "size": 42,
+          "text": "Let's sink and find out. The bottom is nearly 11 kilometres below this boat."
+        }
+      ],
+      "notes": "The picture isn't to scale. If it were, the boat would be too small to see."
+    },
+    {
+      "id": "sunlight",
+      "title": "Sunlight fades by 200 metres",
+      "x": 700,
+      "y": 1185,
+      "w": 2100,
+      "ink": "#06283a",
+      "titleBox": {
+        "x": 90,
+        "y": 60,
+        "w": 1420,
+        "size": 88
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 175,
+          "w": 860,
+          "size": 42,
+          "text": "Most of the sea life we know lives in this thin top layer."
+        }
+      ],
+      "notes": "The top 200 metres is the sunlight zone. Enough light gets in for plants and algae to grow, and most commercial fishing happens here. Source: NOAA."
+    },
+    {
+      "id": "whale",
+      "title": "Sperm whales hunt in the dark",
+      "x": 2820,
+      "y": 1690,
+      "w": 1950,
+      "ink": "#f4fbff",
+      "titleBox": {
+        "x": 90,
+        "y": 620,
+        "w": 1420,
+        "size": 78
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 722,
+          "w": 1300,
+          "size": 42,
+          "text": "One breath can last 45 minutes, on a dive about 600 metres down."
+        }
+      ],
+      "notes": "NOAA says dives routinely reach 2,000 feet, about 600 metres, and can last 45 minutes. Below 200 metres there is rarely any significant light."
+    },
+    {
+      "id": "anglerfish",
+      "title": "Below 1,000 metres, light is bait",
+      "x": 4790,
+      "y": 2110,
+      "w": 1560,
+      "ink": "#f4fbff",
+      "titleBox": {
+        "x": 90,
+        "y": 650,
+        "w": 1420,
+        "size": 74
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 750,
+          "w": 1350,
+          "size": 40,
+          "text": "No sunlight gets this far. An anglerfish dangles a glowing lure in front of its teeth."
+        }
+      ],
+      "notes": "This is the midnight zone. Bacteria living in the lure make the light, and it draws prey close enough to swallow. Sources: NOAA, MBARI."
+    },
+    {
+      "id": "trench",
+      "title": "Nearly 11 kilometres down",
+      "x": 4300,
+      "y": 2995,
+      "w": 1070,
+      "ink": "#f4fbff",
+      "titleBox": {
+        "x": 90,
+        "y": 70,
+        "w": 900,
+        "size": 88
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 290,
+          "w": 820,
+          "size": 42,
+          "text": "In 1960 two people went there, in a vessel called Trieste."
+        },
+        {
+          "type": "text",
+          "x": 90,
+          "y": 430,
+          "w": 820,
+          "size": 42,
+          "text": "They stayed for 20 minutes.",
+          "step": 1
+        },
+        {
+          "type": "text",
+          "x": 90,
+          "y": 560,
+          "w": 620,
+          "size": 36,
+          "text": "Look out of the window",
+          "goto": "window",
+          "step": 2,
+          "enter": "pop"
+        }
+      ],
+      "notes": "NOAA gives the deepest point of the Mariana Trench as 10,994 metres. Jacques Piccard and Don Walsh reached it on 23 January 1960. The yellow submersible is ours. Trieste looked very different."
+    },
+    {
+      "id": "window",
+      "title": "Everest would fit",
+      "x": 5185,
+      "y": 3313,
+      "w": 60,
+      "ink": "#06283a",
+      "titleBox": {
+        "x": 90,
+        "y": 84,
+        "w": 800,
+        "size": 110
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 345,
+          "w": 720,
+          "size": 46,
+          "text": "Stand the tallest mountain on the bottom of the trench and its peak would still be **2 kilometres** under water."
+        },
+        {
+          "type": "image",
+          "x": 960,
+          "y": 90,
+          "w": 560,
+          "src": "everest.svg",
+          "alt": "Mount Everest standing in the trench, with its peak well below the surface. Drawn to scale by height.",
+          "enter": "up"
+        }
+      ],
+      "notes": "Everest is 8,849 metres high and the trench is 10,994 metres deep, so about 2,145 metres of water would cover the peak. The heights in this drawing are to scale."
+    }
+  ],
+  "path": [
+    "overview",
+    "boat",
+    "sunlight",
+    "whale",
+    "anglerfish",
+    "trench",
+    "window",
+    "overview"
+  ]
+}

@@ -3,6 +3,6 @@
   "description": "The zoom-deck skill for zooming presentations.",
   "owner": { "name": "zoom-deck contributors" },
   "plugins": [
-    { "name": "zoom-deck", "source": "./", "description": "Make zooming, Prezi-style presentations as one offline HTML file." }
+    { "name": "zoom-deck", "source": "./", "description": "Make zooming, Prezi-style presentations as an offline web page and an editable PowerPoint." }
   ]
 }

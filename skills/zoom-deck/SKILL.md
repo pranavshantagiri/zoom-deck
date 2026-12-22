@@ -1,6 +1,6 @@
 ---
 name: zoom-deck
-description: Builds zooming presentations, where a camera flies around one big illustrated canvas instead of flipping through slides (like Prezi). Produces one offline HTML file with animated cards, images, a map view, speaker notes and dives into tiny nested frames. Use this whenever someone asks for a zoom deck, a Prezi or Prezi-style presentation, a zooming or canvas presentation, an infinite canvas deck, or slides that zoom, pan or fly between points, even if they only describe the effect. Not for .pptx files or ordinary linear slides.
+description: Builds zooming presentations, where a camera flies around one big illustrated canvas instead of flipping through slides (like Prezi). Produces one offline HTML file with animated cards, images, a map view, speaker notes and dives into tiny nested frames. Use this whenever someone asks for a zoom deck, a Prezi or Prezi-style presentation, a zooming or canvas presentation, an infinite canvas deck, or slides that zoom, pan or fly between points, even if they only describe the effect. Also exports an editable PowerPoint (.pptx) with Morph camera moves. Not for ordinary linear slides.
 ---
 
 # Zoom deck
@@ -12,15 +12,28 @@ engine in `assets/template.html` alone unless the user wants behaviour it lacks.
 Paths below are relative to this skill's folder. Building needs Python 3.8 or
 newer and nothing else.
 
+If the user asked for help, or gave no topic at all, show the "Zooming presentations" part of `docs/HELP.md`
+(studio folder, if present) in a few lines and ask for the topic.
+
 ## Steps
 
 1. **Settle the content.** You need the topic, the audience and roughly how many
-   stops. Use what the user gave you. If only the topic is known, pick 5 to 8
-   stops and say so. Don't invent figures, quotes or results: ask, or leave them out.
+   stops. If only the topic is known, pick 5 to 8 stops and say so. The user should
+   get a finished talk, never an outline: every stop has its text, something to look
+   at and speaker notes.
+   - **They gave only a topic:** write all of it yourself from what is well established.
+     Look facts up if you can search, and put the source in the notes.
+   - **They gave content** (text, a file, photos): read all of it first and use it as the
+     source. Keep their facts, names, numbers and order of argument. Shorten what goes on
+     screen and move the rest to the notes. Say what you left out, and mark anything you
+     added from outside.
+   - Either way, don't invent figures, quotes or results: ask, or leave them out.
 2. **Choose the picture.** Find one scene that contains every point, such as a
    landscape, a building cut in half, a map, a machine or a timeline road. This is
    what makes zooming worth it: where a point sits should mean something. Read
-   `references/design.md` before you draw.
+   `references/design.md` before you draw, and decide the look with the `art-direction`
+   skill if you have it. A lit 3D miniature or layered paper (`scripts/diorama.py`, needs
+   Blender) or good photographs look far better than flat SVG shapes. Use those first.
 3. **Place the frames, then draw.** Work on a canvas around 6400 x 3600. Decide
    where each frame goes first, then draw `world.svg` so each frame has calm space
    behind its text and the art sits around it.
@@ -35,7 +48,9 @@ newer and nothing else.
    `zoomDeck.next()` moves on and `zoomDeck.state().flying` says when it has landed.
    If you can't open a browser, tell the user it hasn't been looked at.
 7. **Hand over** the path of the HTML file and the main keys: arrows to move, O for
-   the map, N for notes, F for full screen.
+   the map, N for notes, F for full screen. If they want PowerPoint,
+   run `scripts/to_pptx.py` on the deck folder: it writes an editable .pptx that flies
+   with the Morph transition. Look at its slides too, because its fonts differ.
 
 ## A small deck
 
@@ -77,4 +92,9 @@ on the overview.
 - **Keep the trip comfortable.** Put consecutive stops near each other and keep most
   frames a similar size. Big swings make some people feel ill.
 
-`examples/water-cycle` in the repository is a full deck to copy from, if you have it.
+## Several agents on one deck
+
+`deck.json` is one file, so only one agent can write it. To share the work, split the deck into a `map.json` and one
+folder per stop, and build it with `scripts/assemble.py`. The format is in `docs/SPLIT-DECKS.md` in the repository.
+
+`examples/deep-sea` and `examples/water-cycle` in the repository are full decks to copy from, if you have it.

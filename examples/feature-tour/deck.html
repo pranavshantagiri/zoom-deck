@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Every frame is laid out on a 1600 x 900 board and scaled to its width on the canvas. */
 .frame{position:absolute;width:1600px;height:900px;transform-origin:0 0;color:var(--fi,var(--ink))}
 .frame.panel{background:var(--panel);--fi:var(--panelInk);border-radius:28px;box-shadow:0 18px 60px #0003}
-.frame>h2{position:absolute;margin:0;font:700 92px/1.04 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.frame>h2{position:absolute;margin:0;font:800 92px/1 var(--display);letter-spacing:-.022em;text-wrap:balance}
 .el{position:absolute;margin:0;padding:0;border:0;background:none;text-align:left;visibility:hidden;opacity:0;
  transform:var(--from,none) rotate(var(--r,0deg));
  transition:opacity .55s var(--d,0s),transform .8s cubic-bezier(.2,.9,.25,1.12) var(--d,0s),visibility 0s var(--d,0s)}
@@ -44,6 +44,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .list{font-size:36px;line-height:1.35;padding-left:1.15em;margin:0}.list li{margin:0 0 .5em}.list li::marker{color:var(--accent)}
 .backed{background:var(--panel);color:var(--panelInk);border-radius:20px;padding:26px 34px;box-shadow:0 10px 34px #0003}
 .list.backed{padding-left:calc(34px + 1.15em)}
+.plain .card{background:none;color:inherit;border-radius:0;box-shadow:none;overflow:visible}.plain .card>div{padding:0}.plain .card img+div{padding-top:20px}
+.plain .card h3{font-size:46px}.plain .card p{font-size:34px}
 .outlined .card,.outlined .backed{border:4px solid;border-radius:6px;box-shadow:none}
 .outlined .card>div{padding:24px 28px 26px}
 button.el{box-shadow:0 10px 34px #0003,inset 0 0 0 4px var(--accent)}
@@ -54,13 +56,16 @@ button.el.text{padding:18px 30px;border-radius:999px;background:var(--accent);co
 @keyframes float{50%{transform:translateY(-14px)}}
 @keyframes pulse{50%{transform:scale(1.05)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-#hud{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;background:var(--panel);color:var(--panelInk)}
+/* The controls float over the picture and step aside when nobody is reaching for them. */
+#hud{position:fixed;left:0;right:0;bottom:16px;margin:auto;width:max-content;max-width:calc(100% - 16px);height:56px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;border-radius:16px;background:var(--panel);color:var(--panelInk);box-shadow:0 8px 30px #0004;transition:opacity .35s,transform .35s,visibility 0s}
+#mini{transition:opacity .35s,visibility 0s}
+.idle #hud:not(:focus-within),.idle #mini{opacity:0;visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s .35s}.idle #hud:not(:focus-within){transform:translateY(24px)}.idle #stage{cursor:none}
 #hud button{height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;background:none;font-size:16px;font-weight:600}
 #hud button[aria-pressed=true]{background:var(--accent);color:var(--accentInk)}
 @media(hover:hover){#hud button:hover{background:var(--accent);color:var(--accentInk)}}
 #hud button:disabled{opacity:.35;cursor:default;background:none;color:inherit}
 #count{font-size:16px;min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
-#bar{position:absolute;left:0;top:0;height:4px;background:var(--accent);transition:width .4s}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);transition:width .4s}
 #mini{position:fixed;right:14px;top:14px;width:210px;background:var(--panel);border-radius:10px;box-shadow:0 4px 18px #0004;cursor:pointer}
 #mini rect{vector-effect:non-scaling-stroke}
 #notes{position:fixed;left:14px;right:14px;bottom:74px;max-width:760px;max-height:34vh;margin:auto;overflow:auto;padding:16px 20px;border-radius:12px;background:var(--panel);color:var(--panelInk);box-shadow:0 4px 22px #0005;font-size:18px;line-height:1.5;white-space:pre-line}
@@ -78,7 +83,7 @@ body.bare #hud,body.bare #mini,body.wideview #mini{display:none}
 <svg id="mini" aria-hidden="true"></svg>
 <p id="turn">Turn your phone sideways for larger text</p>
 <aside id="notes" hidden aria-label="Speaker notes"></aside>
-<nav id="hud" aria-label="Presentation controls"><div id="bar"></div>
+<div id="bar"></div><nav id="hud" aria-label="Presentation controls">
 <button id="prev">Back</button><span id="count"></span><button id="next">Next</button>
 <button id="map" aria-pressed="false">Map</button>
 <button id="note" class="wide" aria-pressed="false">Notes</button>
@@ -89,7 +94,7 @@ body.bare #hud,body.bare #mini,body.wideview #mini{display:none}
 {
 "use strict";
 const $=id=>document.getElementById(id);
-const deck=JSON.parse($("deck").textContent),A=deck.assets,W=deck.world,HUD=60;
+const deck=JSON.parse($("deck").textContent),A=deck.assets,W=deck.world;
 const stage=$("stage"),world=$("world"),calm=matchMedia("(prefers-reduced-motion:reduce)");
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const make=(tag,cls,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(parent)parent.append(e);return e};
@@ -139,9 +144,11 @@ if(deck.trail){ // dashed lines from the edge of each stop to the edge of the ne
 
 /* ---------- camera: [centre x, centre y, width of canvas in view] ---------- */
 let view=[W.w/2,W.h/2,W.w],raf=0,flying=false,at=0,here="overview",free=false,moved=false;
-const room=()=>[innerWidth,innerHeight-(document.body.classList.contains("bare")?0:HUD)];
+const room=()=>[innerWidth,innerHeight];
 const fit=(x,y,w,h,pad)=>{const [vw,vh]=room();return [x+w/2,y+h/2,vw/Math.min(vw/(w*pad),vh/(h*pad))]};
-const target=id=>{if(id==="overview")return fit(0,0,W.w,W.h,1.02);const f=frames.get(id);return fit(f.x,f.y,f.w,f.h,1.04)};
+const target=id=>{if(id==="overview"){const [vw,vh]=room(),a=vw/W.w,b=vh/W.h,tight=Math.max(a,b)/Math.min(a,b);
+  // Close to the canvas's own shape: fill the screen, with no border showing. Otherwise show all of it.
+  return [W.w/2,W.h/2,vw/(tight<1.16?Math.max(a,b):Math.min(a,b))]}const f=frames.get(id);return fit(f.x,f.y,f.w,f.h,1)};
 function draw(){
   const [vw,vh]=room(),s=vw/view[2];
   world.style.transform=`translate(${vw/2-view[0]*s}px,${vh/2-view[1]*s}px) scale(${s})`;
@@ -260,6 +267,10 @@ self.zoomDeck={visit,next,prev,state:()=>({here,at,flying,free,view:[...view]}),
   }
   return out;
 }};
+
+/* ---------- controls step aside ---------- */
+let rest=0;const wake=()=>{document.body.classList.remove("idle");clearTimeout(rest);rest=setTimeout(()=>document.body.classList.add("idle"),2600)};
+for(const k of ["pointermove","pointerdown"])addEventListener(k,wake);addEventListener("keydown",e=>{if(e.key==="Tab")wake()});wake();
 
 /* ---------- start ---------- */
 {const id=decodeURIComponent(location.hash.slice(1)),first=id==="overview"||frames.has(id)?id:stops[0];view=target(first);draw();visit(first)}

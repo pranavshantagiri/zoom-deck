@@ -162,8 +162,8 @@ class Deck:
             self.err("theme", f'"{name}" is not a preset ({", ".join(THEMES)})')
             name = "paper"
         self.cards = t.pop("cards", "soft")
-        if self.cards not in ("soft", "outlined"):
-            self.err("theme", f'"cards" is "{self.cards}", use soft or outlined')
+        if self.cards not in ("soft", "outlined", "plain"):
+            self.err("theme", f'"cards" is "{self.cards}", use soft, outlined or plain')
         files = {k: t.pop(k) for k in ("displayFile", "bodyFile") if k in t}
         self.unknown("theme", t, set(THEMES["paper"]) | {"preset", "cards", "displayFile", "bodyFile"})
         self.colours = {**THEMES[name], **{k: v for k, v in t.items() if k in THEMES["paper"]}}

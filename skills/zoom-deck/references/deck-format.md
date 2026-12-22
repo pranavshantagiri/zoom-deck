@@ -33,8 +33,8 @@ Presets: `paper` (warm white, serif titles), `night` (dark), `sky` (light blue),
 ```
 
 Colours are six-digit hex: `bg` and `ink` for the canvas, `panel` and `panelInk` for
-cards and controls, `accent`. `cards` is `soft` (default, rounded with a shadow) or
-`outlined` (square with an ink border). `display` and `body` are CSS font lists. `displayFile`
+cards and controls, `accent`. `cards` is `soft` (default, rounded with a shadow),
+`outlined` (square with an ink border) or `plain` (no box: words sit straight on the art). `display` and `body` are CSS font lists. `displayFile`
 and `bodyFile` embed a local `.woff2`, `.woff` or `.ttf`. Check that the font's
 licence allows embedding.
 
@@ -106,5 +106,6 @@ button sized to its words, up to `w`.
 | Wheel, drag, pinch | Look around freely. Next returns to the stop |
 | Swipe | Next or back |
 
+The controls fade out after a moment and come back when the pointer moves.
 Notes open on the same screen the audience sees. People whose device asks for reduced
 motion get cuts with no flying.
