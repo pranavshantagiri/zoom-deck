@@ -1,6 +1,6 @@
 ---
 name: zoom-deck
-description: Builds zooming presentations, where a camera flies around one big illustrated canvas instead of flipping through slides (like Prezi). Produces one offline HTML file with animated cards, images, a map view, speaker notes and dives into tiny nested frames. Use this whenever someone asks for a zoom deck, a Prezi or Prezi-style presentation, a zooming or canvas presentation, an infinite canvas deck, or slides that zoom, pan or fly between points, even if they only describe the effect. Also exports an editable PowerPoint (.pptx) with Morph camera moves. Not for ordinary linear slides.
+description: Builds zooming presentations, where a camera flies around one big illustrated canvas instead of flipping through slides (like Prezi). Produces one offline HTML file with animated cards, images, a map view, speaker notes and dives into tiny nested frames. Use this whenever someone asks for a zoom deck, a Prezi or Prezi-style presentation, a zooming or canvas presentation, an infinite canvas deck, or slides that zoom, pan or fly between points, even if they only describe the effect. Also makes PowerPoint files (.pptx): an export with Morph camera moves, ordinary designed slides with real charts and tables, and a flying copy of any finished .pptx. Use it for "make me a PowerPoint" too.
 ---
 
 # Zoom deck
@@ -51,6 +51,15 @@ If the user asked for help, or gave no topic at all, show the "Zooming presentat
    the map, N for notes, F for full screen. If they want PowerPoint,
    run `scripts/to_pptx.py` on the deck folder: it writes an editable .pptx that flies
    with the Morph transition. Look at its slides too, because its fonts differ.
+
+## Ordinary PowerPoint slides
+
+Sometimes people want normal slides: charts, tables, one idea after another. Write a `slides.json` and run
+`scripts/make_pptx.py` on it. `references/slides-format.md` has every kind of slide and the rules for good ones.
+Everything it makes is a real PowerPoint object, and the content rules above still apply. Look at every slide.
+
+To make a finished .pptx fly, theirs or yours, run `scripts/fly_pptx.py file.pptx`. It lays the slides on one board and
+moves a camera between them, in a copy. It needs PowerPoint on Windows, or pictures of the slides (`--pictures`).
 
 ## A small deck
 

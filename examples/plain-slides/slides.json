@@ -1,0 +1,14 @@
+{
+  "title": "The ocean, by the numbers",
+  "style": "harbour",
+  "slides": [
+    {"kind": "cover", "title": "The sea is deeper than you think", "text": "A short tour from the surface to the bottom", "image": "whale.jpg", "alt": "A sperm whale cut from grey card, swimming in blue paper waves", "notes": "Every depth in this deck has its source on the slide."},
+    {"kind": "chart", "title": "The trench is deeper than Everest is tall", "text": "Stand the mountain on the bottom and its peak stays two kilometres under water.", "chart": {"type": "bar", "labels": ["Mariana Trench, depth", "Mount Everest, height", "Sperm whale, usual dive", "End of sunlight zone"], "series": {"Metres": [10994, 8849, 600, 200]}, "unit": " m", "highlight": "Mariana Trench, depth"}, "source": "NOAA; Everest height as agreed by Nepal and China in 2020", "notes": "Let people look for a moment. The whale and the sunlight almost vanish at this scale."},
+    {"kind": "number", "title": "of the trench gets almost no daylight", "number": "98%", "text": "Useful daylight ends at 200 metres. The trench goes on for another 10,794.", "source": "worked out from NOAA depths", "notes": "10,794 divided by 10,994 is 98.2 percent. This is the trench, not an average for the ocean."},
+    {"kind": "steps", "title": "The light goes out in three steps", "steps": [{"title": "Sunlight, to 200 metres", "text": "Plants and algae can grow here."}, {"title": "Twilight, to 1,000 metres", "text": "A faint glow, too weak for plants."}, {"title": "Midnight, below 1,000 metres", "text": "No sunlight at all. Animals make their own."}], "source": "NOAA", "notes": "The zones are defined by light, so the edges are approximate."},
+    {"kind": "image", "title": "Down here, light is bait", "image": "angler.jpg", "alt": "A purple paper anglerfish with a glowing lure", "text": "Bacteria in the lure make the glow. Prey swims towards it.", "source": "MBARI", "notes": "Only the females of deep-sea anglerfish carry the lure."},
+    {"kind": "table", "title": "Who goes how deep", "table": [["Diver", "Depth", "Time under"], ["Sperm whale, usual dive", "600 m", "45 min"], ["Large male, recorded", "over 2,000 m", "over 60 min"], ["Trieste, 1960", "10,911 m", "20 min at the bottom"]], "source": "NOAA; Guinness World Records", "notes": "The first two are breath-holding animals. Trieste was a crewed vessel."},
+    {"kind": "columns", "title": "Three questions nobody can answer yet", "columns": [{"title": "Who lives there?", "text": "Every deep expedition can still meet animals new to science."}, {"title": "How do they meet?", "text": "Finding a mate in the dark is a puzzle for most species."}, {"title": "What do we change?", "text": "Mining and warming reach places we have hardly seen."}], "notes": "Ask the room which one they would fund."},
+    {"kind": "end", "title": "Look down more often", "text": "Questions?", "notes": "Leave this up during questions."}
+  ]
+}

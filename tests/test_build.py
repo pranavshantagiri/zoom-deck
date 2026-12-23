@@ -122,7 +122,7 @@ class BuildTest(unittest.TestCase):
         self.assertFalse((self.dir / "deck.html").exists())
 
     def test_examples_are_clean_and_up_to_date(self):
-        for folder in (ROOT / "examples").iterdir():
+        for folder in (p.parent for p in (ROOT / "examples").glob("*/deck.json")):
             with self.subTest(folder.name):
                 d = build.Deck(folder / "deck.json")
                 self.assertEqual((d.errors, d.warnings), ([], []))
