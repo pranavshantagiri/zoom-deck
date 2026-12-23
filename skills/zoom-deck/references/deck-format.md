@@ -42,7 +42,7 @@ licence allows embedding.
 
 | Key | Meaning |
 |---|---|
-| `w`, `h` | Canvas size. 6400 x 3600 suits 5 to 9 stops |
+| `w`, `h` | Canvas size. 6400 x 3600 suits 5 to 9 stops; 12800 x 7200 suits 10 to 20, with a `close` picture for the small ones. `examples/the-box` is one |
 | `background` | Image stretched over the whole canvas. Use SVG so it stays sharp up close |
 | `decor` | List of `{src, x, y, w, motion}` pictures on the canvas, under the frames |
 
@@ -62,7 +62,8 @@ an SVG can't use the deck's fonts, so keep words in elements.
 | `panel` | `true` puts a solid sheet behind the frame |
 | `ink` | Text colour for this frame, for example `"#ffffff"` over dark art |
 | `titleBox` | `{x, y, w, size, align}` on the 1600 x 900 board. Default 90, 70, 1420, 92, `"left"` |
-| `hideTitle` | `true` hides the title on screen. It is still read by screen readers |
+| `hideTitle` | `true` hides the title on screen; screen readers still read it. `"away"` shows the title and everything else only while the camera is there: use it when a canvas has many stops |
+| `close` | A picture of exactly this frame, 16:9, sharper than the canvas. It lies on the canvas, so diving in stays crisp. Render it with `diorama.py --crop X Y W`. In PowerPoint it is used only where the canvas would be blurry, and it cross-fades for half a second on leaving |
 
 A frame can sit fully inside another to make a dive. Its width should be 3 to 30
 times smaller.

@@ -26,7 +26,7 @@ THEMES = {
     "sky": dict(bg="#bfe3f2", ink="#0d2b45", panel="#ffffff", panelInk="#0d2b45", accent="#e4572e", display=SANS, body=SANS),
     "chalk": dict(bg="#24463c", ink="#f5f3e7", panel="#f5f3e7", panelInk="#1c352d", accent="#f2b84b", display=SERIF, body=SANS),
 }
-FRAME_KEYS = {"id", "title", "x", "y", "w", "panel", "ink", "hideTitle", "titleBox", "elements", "notes"}
+FRAME_KEYS = {"id", "title", "x", "y", "w", "panel", "ink", "hideTitle", "titleBox", "elements", "notes", "close"}
 COMMON = {"type", "x", "y", "w", "enter", "step", "rotate", "goto"}
 ELEMENTS = {  # type: (required, optional)
     "text": ({"text"}, {"size", "align", "backed"}),
@@ -196,6 +196,10 @@ class Deck:
             self.err(where, "another frame has the same id")
         if not f.get("title"):
             self.err(where, 'needs a "title" (use "hideTitle": true to hide it)')
+        if f.get("hideTitle", False) not in (True, False, "away"):
+            self.err(where, '"hideTitle" is true, false or "away"')
+        if f.get("close"):
+            self.embed(where, f["close"])
         if f.get("ink") and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(f["ink"])):
             self.err(where, '"ink" must be a colour like #1d2321')
         self.unknown(where + " titleBox", f.get("titleBox", {}), {"x", "y", "w", "size", "align"})
@@ -249,6 +253,8 @@ class Deck:
                 if not (min(p[2], q[2]) > max(p[0], q[0]) and min(p[3], q[3]) > max(p[1], q[1])):
                     continue
                 inside = p[0] <= q[0] and p[1] <= q[1] and p[2] >= q[2] and p[3] >= q[3]
+                if not inside and a.get("hideTitle") and b.get("hideTitle"):
+                    continue  # nothing of one shows while the camera is at the other
                 if not inside:
                     self.warn(f'frames "{a["id"]}" and "{b["id"]}"', "overlap; move them apart or put one fully inside the other")
                 elif big["w"] / small["w"] < 3:

@@ -1,0 +1,330 @@
+{
+  "title": "One red box, door to door",
+  "theme": {
+    "preset": "paper",
+    "cards": "plain",
+    "bg": "#e3ecee",
+    "ink": "#10202c",
+    "panel": "#ffffff",
+    "panelInk": "#10202c",
+    "accent": "#d5301a",
+    "display": "Impact, \"Arial Narrow Bold\", \"Haettenschweiler\", sans-serif",
+    "body": "\"Segoe UI\", system-ui, sans-serif"
+  },
+  "world": {
+    "w": 12800,
+    "h": 7200,
+    "background": "world.webp"
+  },
+  "frames": [
+    {
+      "id": "start",
+      "title": "One red box, door to door",
+      "x": 4250,
+      "y": 0,
+      "w": 3300,
+      "ink": "#ffffff",
+      "hideTitle": "away",
+      "close": "close/start.webp",
+      "titleBox": {
+        "x": 90,
+        "y": 60,
+        "w": 900,
+        "size": 150
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 425,
+          "w": 620,
+          "size": 44,
+          "text": "Follow a shipping container from a factory to a shop. It’s the red one."
+        }
+      ],
+      "notes": "Ask people to find the red boxes in the overview first. There are more than you think."
+    },
+    {
+      "id": "factory",
+      "title": "It starts at a factory",
+      "x": 160,
+      "y": 0,
+      "w": 4000,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/factory.webp",
+      "titleBox": {
+        "x": 700,
+        "y": 60,
+        "w": 880,
+        "size": 80
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 700,
+          "y": 165,
+          "w": 860,
+          "size": 38,
+          "text": "Workers pack it, lock it, and seal the doors."
+        }
+      ],
+      "notes": "From here on, nobody touches what’s inside."
+    },
+    {
+      "id": "packing",
+      "title": "Packed once, by hand",
+      "x": 1560,
+      "y": 2000,
+      "w": 2080,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/packing.webp",
+      "titleBox": {
+        "x": 560,
+        "y": 790,
+        "w": 1000,
+        "size": 84
+      },
+      "elements": [],
+      "notes": "The last hands that touch these cartons until the shop. In 1954 one ship, the Warrior, held 194,582 separate pieces. Source: Marc Levinson, The Box (Princeton University Press)"
+    },
+    {
+      "id": "lorry",
+      "title": "The lorry carries a box",
+      "x": 320,
+      "y": 3120,
+      "w": 2880,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/lorry.webp",
+      "titleBox": {
+        "x": 720,
+        "y": 440,
+        "w": 870,
+        "size": 80
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 720,
+          "y": 555,
+          "w": 640,
+          "size": 38,
+          "text": "It doesn’t matter what’s inside. The next machine only needs the box."
+        }
+      ],
+      "notes": "Every lorry, crane, train and ship holds it by the same corners."
+    },
+    {
+      "id": "crane",
+      "title": "A crane takes it, still locked",
+      "x": 4720,
+      "y": 4320,
+      "w": 3200,
+      "ink": "#ffffff",
+      "hideTitle": "away",
+      "close": "close/crane.webp",
+      "titleBox": {
+        "x": 860,
+        "y": 430,
+        "w": 700,
+        "size": 92
+      },
+      "elements": [
+        {
+          "type": "stat",
+          "x": 860,
+          "y": 650,
+          "w": 700,
+          "value": "37×",
+          "label": "cheaper to load than by hand, in 1956",
+          "step": 1
+        }
+      ],
+      "notes": "By hand: 5 dollars 83 a ton. In a box: 15.8 cents. That’s about 37 times cheaper. Source: Marc Levinson, The Box (Princeton University Press)"
+    },
+    {
+      "id": "sea",
+      "title": "The first trip had 58 boxes",
+      "x": 5600,
+      "y": 5280,
+      "w": 3280,
+      "ink": "#ffffff",
+      "hideTitle": "away",
+      "close": "close/sea.webp",
+      "titleBox": {
+        "x": 90,
+        "y": 380,
+        "w": 780,
+        "size": 112
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 90,
+          "y": 650,
+          "w": 620,
+          "size": 40,
+          "text": "26 April 1956. The Ideal X, from Newark to Houston."
+        },
+        {
+          "type": "stat",
+          "x": 1010,
+          "y": 470,
+          "w": 540,
+          "value": "24,346",
+          "label": "20-foot boxes fit on MSC Irina, one of the largest ships today",
+          "step": 1
+        }
+      ],
+      "notes": "Malcom McLean, a trucker, put 58 truck bodies on an old tanker. MSC Irina’s count is in 20-foot units. Source: Wikipedia."
+    },
+    {
+      "id": "stack",
+      "title": "Our box, among thousands",
+      "x": 6480,
+      "y": 3770,
+      "w": 960,
+      "ink": "#ffffff",
+      "hideTitle": true,
+      "close": "close/stack.webp",
+      "elements": [
+        {
+          "type": "text",
+          "x": 60,
+          "y": 60,
+          "w": 760,
+          "size": 44,
+          "text": "**There it is.** Nobody on board needs to know what’s in it.",
+          "backed": true
+        }
+      ],
+      "notes": "Our box, somewhere in the middle. The crew never needs to know what’s in it."
+    },
+    {
+      "id": "train",
+      "title": "Then it changes to rails",
+      "x": 9440,
+      "y": 3760,
+      "w": 3360,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/train.webp",
+      "titleBox": {
+        "x": 800,
+        "y": 335,
+        "w": 790,
+        "size": 76
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 800,
+          "y": 435,
+          "w": 560,
+          "size": 38,
+          "text": "Same box, new wheels."
+        }
+      ],
+      "notes": "No unpacking at the port. The crane sets it straight on a wagon."
+    },
+    {
+      "id": "town",
+      "title": "And vanishes into a town",
+      "x": 9520,
+      "y": 1200,
+      "w": 3280,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/town.webp",
+      "titleBox": {
+        "x": 560,
+        "y": 585,
+        "w": 1000,
+        "size": 84
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 560,
+          "y": 695,
+          "w": 1000,
+          "size": 36,
+          "text": "Thousands of these arrive, and nobody looks up."
+        }
+      ],
+      "notes": "The best technology is the kind nobody notices."
+    },
+    {
+      "id": "shop",
+      "title": "The doors open here",
+      "x": 9160,
+      "y": 5200,
+      "w": 3520,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/shop.webp",
+      "titleBox": {
+        "x": 60,
+        "y": 190,
+        "w": 560,
+        "size": 104
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 60,
+          "y": 470,
+          "w": 470,
+          "size": 38,
+          "text": "This is the first time since the factory."
+        }
+      ],
+      "notes": "Ask who has bought something this week that never saw a shipping container. Then wait."
+    },
+    {
+      "id": "shoes",
+      "title": "New trainers",
+      "x": 11050,
+      "y": 6130,
+      "w": 1160,
+      "ink": "#10202c",
+      "hideTitle": "away",
+      "close": "close/shoes.webp",
+      "titleBox": {
+        "x": 60,
+        "y": 60,
+        "w": 900,
+        "size": 120
+      },
+      "elements": [
+        {
+          "type": "text",
+          "x": 60,
+          "y": 205,
+          "w": 430,
+          "size": 40,
+          "text": "That’s what was in the red box."
+        }
+      ],
+      "notes": "End here, then press Next once more to see the whole journey."
+    }
+  ],
+  "path": [
+    "overview",
+    "start",
+    "factory",
+    "packing",
+    "lorry",
+    "crane",
+    "sea",
+    "stack",
+    "train",
+    "town",
+    "shop",
+    "shoes",
+    "overview"
+  ],
+  "notes": "The whole journey is one picture. Fly in with the right arrow."
+}

@@ -104,6 +104,17 @@ class BuildTest(unittest.TestCase):
         self.deck["frames"][1].update(x=200, y=200, w=800)
         self.warns("not small enough")
 
+    def test_close_pictures_and_titles_that_step_aside(self):
+        (self.dir / "a.png").write_bytes(b"png")
+        f = self.deck["frames"][0]
+        f.update(close="a.png", hideTitle="away")
+        d = self.load()
+        self.assertEqual(d.errors, [])
+        self.assertIn("a.png", d.assets)
+        f.update(close="gone.png", hideTitle="sometimes")
+        self.fails("gone.png")
+        self.fails("hideTitle")
+
     def test_unreadable_colours_warn(self):
         self.deck["theme"] = {"preset": "paper", "ink": "#dddddd"}
         self.warns("hard to read")

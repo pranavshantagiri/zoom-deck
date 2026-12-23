@@ -77,7 +77,7 @@ def raw(uri):
 
 
 FACES = {"Arial Black": "ariblk", "Arial": "arialbd", "Segoe UI": "segoeuib", "Georgia": "georgiab", "Calibri": "calibrib", "Cambria": "cambriab",
-         "Trebuchet MS": "trebucbd", "Verdana": "verdanab", "Palatino Linotype": "palab", "Bahnschrift": "bahnschrift", "Century Gothic": "GOTHICB", "Franklin Gothic Medium": "framd"}
+         "Trebuchet MS": "trebucbd", "Verdana": "verdanab", "Palatino Linotype": "palab", "Bahnschrift": "bahnschrift", "Century Gothic": "GOTHICB", "Franklin Gothic Medium": "framd", "Impact": "impact"}
 
 
 def wrapped(text, face, size, width):
@@ -114,7 +114,7 @@ class Slides:
     def font(self, role):
         """The first font of the theme that an Office computer has; an embedded web font can't go in a .pptx."""
         names = [n.strip().strip('"') for n in self.c[role].split(",")]
-        ships = {"Georgia", "Palatino Linotype", "Segoe UI", "Arial", "Calibri", "Cambria", "Bahnschrift", "Century Gothic", "Franklin Gothic Medium", "Trebuchet MS", "Verdana"}
+        ships = {"Georgia", "Palatino Linotype", "Segoe UI", "Arial", "Calibri", "Cambria", "Bahnschrift", "Century Gothic", "Franklin Gothic Medium", "Trebuchet MS", "Verdana", "Impact"}
         return next((n for n in names if n in ships), "Segoe UI")
 
     def theme(self):
@@ -133,7 +133,8 @@ class Slides:
         part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
     def canvas(self):
-        """The whole canvas as one picture, no wider than 6400 pixels."""
+        """The whole canvas as one picture: 6400 pixels wide, or 8192 for a canvas larger than that."""
+        self.most = 8192 if self.world["w"] > 6400 else 6400
         w, h, src = self.world["w"], self.world["h"], self.world.get("background")
         uri = self.deck.assets.get(src, "") if src else ""
         if src and not self.world.get("decor") and "svg" not in uri[:20]:
@@ -141,7 +142,7 @@ class Slides:
             if abs(im.width / im.height - w / h) > .002:
                 im = im.resize((im.width, round(im.width * h / w)))
         elif src or self.world.get("decor"):
-            k = min(1, 6400 / w)
+            k = min(1, self.most / w)
             tags = f'<img src="{uri}" style="left:0;top:0;width:{w * k}px;height:{h * k}px">' if src else ""
             for o in self.world.get("decor", []):
                 tags += f'<img src="{self.deck.assets[o["src"]]}" style="left:{o["x"] * k}px;top:{o["y"] * k}px;width:{o["w"] * k}px">'
@@ -149,8 +150,9 @@ class Slides:
             im = shot.convert("RGB")
         else:
             return None
-        if im.width > 6400:
-            im = im.resize((6400, round(6400 * im.height / im.width)), Image.LANCZOS)
+        if im.width > self.most:
+            im = im.resize((self.most, round(self.most * im.height / im.width)), Image.LANCZOS)
+        self.sharp = im.width / w  # picture pixels for each canvas unit
         out = io.BytesIO()
         im.save(out, "JPEG", quality=88, subsampling=0)
         return out.getvalue()
@@ -186,20 +188,32 @@ class Slides:
             f = self.frames.get(stop)
             view = (f["x"], f["y"], f["w"], f["w"] * 9 / 16) if f else self.wide()
             self.backdrop(s, view)
-            steps = {}
+            steps, now = {}, None
+            if f and f.get("close") and view[2] * self.sharp < 1300:
+                now = self.close_up(s, f)
             if f:
                 self.stop(s, f, steps, jumps)
             else:
                 self.overview(s)
             s.notes_slide.notes_text_frame.text = (f.get("notes", "") if f else self.d.get("notes", "")) or ""
             self.transition(s, before, view)
-            if steps:
-                self.reveal(s, steps)
+            if steps or now:
+                self.reveal(s, steps, now)
             before = view
         for shape, target in jumps:
             if target in self.first:
                 shape.click_action.target_slide = self.first[target]
         return self.prs
+
+    def close_up(self, s, f):
+        """A sharp picture of this stop, swapped in the moment the camera has landed on the soft one."""
+        data, _ = self.picture_bytes(f["close"], 1600, 900)
+        pic = s.shapes.add_picture(io.BytesIO(data), 0, 0, 12192000, 6858000)
+        pic.name = f"!!close {f['id']}"
+        pic._element.nvPicPr.cNvPr.set("descr", "")
+        s.shapes._spTree.remove(pic._element)
+        s.shapes._spTree.insert(3 if self.sky else 2, pic._element)
+        return pic.shape_id
 
     def wide(self):
         w, h = self.world["w"], self.world["h"]
@@ -255,7 +269,7 @@ class Slides:
         t = f.get("titleBox", {})
         title = s.shapes.title
         size = self.title_size(f)
-        self.put(title, t.get("x", 90), t.get("y", 70) if not f.get("hideTitle") else -200, t.get("w", 1420), size * 1.25)
+        self.put(title, t.get("x", 90), t.get("y", 70) if f.get("hideTitle") in (None, False, "away") else -200, t.get("w", 1420), size * 1.25)
         self.words(title, [f["title"]], size, None if f.get("panel") else f.get("ink"), t.get("align"), heading=True, panel=f.get("panel"))
         title.name = f"!!title {f['id']}"
         if f.get("panel"):
@@ -263,7 +277,7 @@ class Slides:
             self.solid(sheet, MSO_THEME_COLOR.BACKGROUND_2)
             sheet.name = "Sheet"
             s.shapes._spTree.remove(sheet._element)
-            s.shapes._spTree.insert(3 if self.sky else 2, sheet._element)
+            s.shapes._spTree.insert(sum(x.name.startswith(("!!canvas", "!!close")) for x in s.shapes) + 2, sheet._element)
         for e in f.get("elements", []):
             made = [m for m in getattr(self, "add_" + e["type"])(s, e, f) if m is not None]
             for m in made:
@@ -314,7 +328,7 @@ class Slides:
                 run = p.add_run()
                 run.text = bit
                 run.font.size = Pt(round(size * PT * 2) / 2)
-                run.font.bold = bool(heading or bold or i % 2)
+                run.font.bold = bool((heading and self.heading not in ("Impact", "Arial Black")) or bold or i % 2)
                 rpr = run._r.get_or_add_rPr()
                 rpr.append(parse_xml(f'<a:latin xmlns:a="{A}" typeface="{"+mj-lt" if heading else "+mn-lt"}"/>'))
                 if ink:
@@ -466,14 +480,19 @@ class Slides:
         after.addnext(tag) if after is not None else s._element.append(tag)
 
     @staticmethod
-    def reveal(s, steps):
-        """Fade each step's shapes in, one click per step."""
+    def reveal(s, steps, now=None):
+        """Fade each step's shapes in, one click per step. `now` is a shape that appears by itself on landing."""
         n = [2]
 
         def new():
             n[0] += 1
             return n[0]
         clicks = ""
+        if now:
+            clicks = (f'<p:par><p:cTn id="{new()}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="{new()}" fill="hold">'
+                      f'<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="{new()}" presetID="1" presetClass="entr" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+                      f'<p:childTnLst><p:set><p:cBhvr><p:cTn id="{new()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{now}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst>'
+                      f'</p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>')
         for step in sorted(steps):
             shapes = ""
             for i, sid in enumerate(steps[step]):

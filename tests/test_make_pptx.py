@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 SKILL = next(p for p in (ROOT / ".claude/skills/zoom-deck", ROOT / "skills/zoom-deck") if p.is_dir())
-EXAMPLE = next(p for p in (ROOT / "docs/examples/plain-slides", ROOT / "examples/plain-slides") if p.is_dir())
+EXAMPLE = next(p for p in (ROOT / "docs/examples/the-box", ROOT / "examples/the-box") if p.is_dir())
 sys.path.insert(0, str(SKILL / "scripts"))
 try:
     from PIL import Image
@@ -106,6 +106,32 @@ class Make(Base):
 
     def test_warns_when_words_do_not_fit(self):
         self.assertIn("doesn't fit", self.make([{"kind": "text", "title": "x", "text": "many words " * 300}])[1])
+
+    def test_tones_and_pictures_that_fill_the_slide(self):
+        code, out = self.make([
+            {"kind": "number", "title": "of them", "number": "9", "image": "a.png", "alt": "A"},
+            {"kind": "points", "title": "x", "points": ["a"], "tone": "dark"}, {"kind": "points", "title": "x", "points": ["a"]}])
+        self.assertEqual(code, 0, out)
+        prs = Presentation(str(self.dir / "slides.pptx"))
+        pic = next(s for s in prs.slides[0].shapes if s.shape_type == 13)
+        self.assertEqual((pic.left, pic.top, pic.width, pic.height), (0, 0, prs.slide_width, prs.slide_height))
+        self.assertEqual([s.slide_layout.name for s in list(prs.slides)[1:]], ["Dark slide", "Light slide"])
+        self.assertIn("tone", self.make([{"kind": "section", "title": "x", "tone": "loud"}])[1])
+
+    def test_warns_when_a_picture_swallows_the_words(self):
+        im = Image.new("RGB", (1600, 900), "#ffffff")
+        im.paste("#000000", (0, 0, 1600, 450))
+        for x in range(0, 1600, 80):
+            im.paste("#777777", (x, 0, x + 40, 900))
+        im.save(self.dir / "busy.png")
+        slide = {"kind": "cover", "title": "Some words that sit on it", "text": "And more", "alt": "Stripes"}
+        self.assertIn("hard to read", self.make([{**slide, "image": "busy.png"}])[1])
+        self.assertNotIn("hard to read", self.make([{**slide, "image": "a.png"}])[1])
+
+    def test_prefix_in_front_of_chart_numbers(self):
+        self.make([{"kind": "chart", "title": "x", "chart": {"type": "bar", "labels": ["a", "b"], "series": {"s": [1.5, 2]}, "prefix": "$"}}])
+        chart = next(s for s in Presentation(str(self.dir / "slides.pptx")).slides[0].shapes if s.has_chart).chart
+        self.assertIn("$", chart.plots[0].data_labels.number_format)
 
     def test_the_example_has_no_problems(self):
         code, out = self.run_it(make_pptx, EXAMPLE / "slides.json", "--check")

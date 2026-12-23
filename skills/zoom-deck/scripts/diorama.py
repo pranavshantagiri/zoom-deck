@@ -188,7 +188,7 @@ def light(x, y, d, power, colour="#ffffff", size=100, aim=None):
     return o
 
 
-def shoot(sky="#ffffff", sky_power=.25, look="AgX - Medium High Contrast", exposure=0.0):
+def shoot(sky="#ffffff", sky_power=.25, look="AgX - Medium High Contrast", exposure=0.0, view="AgX"):
     """Photograph the model to the path after "--"."""
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["world.webp"]
 
@@ -212,7 +212,8 @@ def shoot(sky="#ffffff", sky_power=.25, look="AgX - Medium High Contrast", expos
     cy.samples, cy.use_denoising, cy.denoiser = opt("--samples", 64), True, "OPENIMAGEDENOISE"
     cy.use_adaptive_sampling, cy.adaptive_threshold = True, .03
     cy.max_bounces, cy.sample_clamp_indirect = 6, 4
-    sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure = "AgX", look, exposure
+    sc.view_settings.view_transform = view
+    sc.view_settings.look, sc.view_settings.exposure = look if view == "AgX" else "None", exposure
     if "--threads" in args:
         sc.render.threads_mode, sc.render.threads = "FIXED", opt("--threads", 4)
     width = opt("--width", 1600)

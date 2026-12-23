@@ -54,15 +54,20 @@ python skills/zoom-deck/scripts/to_pptx.py examples/deep-sea --heading "Arial Bl
 
 ![The same deck playing in PowerPoint](docs/powerpoint.webp)
 
+A canvas can also be four times larger. This one has 11 stops, from a factory to a shop, and close-up pictures that stay sharp
+when the camera dives in. Open [`examples/the-box/deck.html`](examples/the-box/deck.html) or [`deck.pptx`](examples/the-box/deck.pptx):
+
+![The camera flying over a tabletop world: factory, lorry, port, ship, train, town and shop](docs/the-box.webp)
+
 Text, pictures, links, steps and speaker notes are real PowerPoint objects. The scene is one picture, cropped for each slide,
 and the Morph transition flies between the crops. PowerPoint 2019, 2021 and Microsoft 365 play it; older versions fade instead.
 
 ### Make ordinary slides
 
-![Six slides about the ocean: a cover with a paper whale, a bar chart, a big 98%, three steps, an anglerfish and three questions](docs/plain-slides.webp)
+![Nine slides about shipping containers: a red box on a crane, the number 194,582, a cargo ship, two charts, road, rail and sea, four steps and a table](docs/slides.webp)
 
 ```
-python skills/zoom-deck/scripts/make_pptx.py examples/plain-slides/slides.json
+python skills/zoom-deck/scripts/make_pptx.py examples/the-box/slides.json
 ```
 
 Charts, tables, words and notes can all be edited in PowerPoint. There are 13 kinds of slide and four styles, or it can copy the
@@ -138,3 +143,6 @@ The deep-sea example uses facts from [NOAA](https://oceanservice.noaa.gov/facts/
 [MBARI](https://www.mbari.org/animal/deep-sea-anglerfish/) and the
 [US Navy](https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-041/h-041-6.html). It embeds Anybody
 and Familjen Grotesk under the SIL Open Font License.
+
+The shipping container example uses figures from Marc Levinson's *The Box*, Wikipedia and
+[Maritime Executive](https://maritime-executive.com/article/msc-receives-second-ultra-large-and-this-one-is-the-world-s-largest).

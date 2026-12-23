@@ -74,6 +74,7 @@ button.el.text{padding:18px 30px;border-radius:999px;background:var(--accent);co
 #turn{display:none;position:fixed;top:14px;left:14px;right:14px;margin:auto;width:max-content;max-width:calc(100% - 28px);padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--panelInk);font-size:15px}
 [hidden]{display:none!important}
 body.bare #hud,body.bare #mini,body.wideview #mini{display:none}
+.frame h2,.card h3,.stat b{font-synthesis-weight:none}.away h2{transition:opacity .4s}.away[inert] h2,.away[inert] .el{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:640px){#mini,.wide{display:none!important}}
 @media(max-width:640px) and (orientation:portrait){#turn{display:block}}
@@ -108,14 +109,15 @@ const picture=(src,alt,parent)=>{const i=make("img","",parent);i.src=A[src];i.al
 world.style.width=W.w+"px";world.style.height=W.h+"px";
 if(W.background){const i=picture(W.background,"",world);i.style.width=W.w+"px";i.style.height=W.h+"px"}
 for(const d of W.decor||[]){const i=picture(d.src,"",world);Object.assign(i.style,{left:d.x+"px",top:d.y+"px",width:d.w+"px"});if(d.motion)i.classList.add(d.motion)}
+for(const f of [...deck.frames].sort((a,b)=>b.w-a.w))if(f.close){const i=picture(f.close,"",world);Object.assign(i.style,{left:f.x+"px",top:f.y+"px",width:f.w+"px"})}
 const frames=new Map();
 // Larger frames first, so a frame nested inside another ends up on top.
 for(const f of [...deck.frames].sort((a,b)=>b.w-a.w)){
-  const k=f.w/1600,e=make("section","frame"+(f.panel?" panel":""),world);
+  const k=f.w/1600,e=make("section","frame"+(f.panel?" panel":"")+(f.hideTitle==="away"?" away":""),world);
   e.setAttribute("aria-label",f.title);e.inert=true;
   e.style.transform=`translate(${f.x}px,${f.y}px) scale(${k})`;
   if(f.ink)e.style.setProperty("--fi",f.ink);
-  if(!f.hideTitle){const h=write(make("h2","",e),f.title),t=f.titleBox||{};
+  if(!f.hideTitle||f.hideTitle==="away"){const h=write(make("h2","",e),f.title),t=f.titleBox||{};
     Object.assign(h.style,{left:(t.x??90)+"px",top:(t.y??70)+"px",width:(t.w??1420)+"px",fontSize:(t.size??92)+"px",textAlign:t.align||"left"})}
   const els=(f.elements||[]).map((o,i)=>{
     const n=make(o.goto?"button":o.type==="image"?"figure":o.type==="list"?"ul":"div","el "+o.type+(o.style?" "+o.style:"")+(o.backed?" backed":""),e);
@@ -164,15 +166,18 @@ function flight(a,b){
   const g=w1*w1-w0*w0,q=r**4*d*d,r0=-Math.asinh((g+q)/(2*w0*r*r*d)),r1=-Math.asinh((g-q)/(2*w1*r*r*d)),S=(r1-r0)/r,c=Math.cosh(r0);
   return {S,at:t=>{const m=r*t*S+r0,u=w0/(r*r*d)*(c*Math.tanh(m)-Math.sinh(r0));return [x0+u*dx,y0+u*dy,w0*c/Math.cosh(m)]}};
 }
+// Between two stops on the canvas, the camera never shows what is beyond its edge.
+const inside=v=>{const [vw,vh]=room(),w=Math.min(v[2],W.w,W.h*vw/vh),h=w*vh/vw;return [clamp(v[0],w/2,W.w-w/2),clamp(v[1],h/2,W.h-h/2),w]};
+const within=v=>inside(v).every((n,i)=>Math.abs(n-v[i])<1);
 function fly(to,done){
   const cutIn=flying;cancelAnimationFrame(raf);
   const end=()=>{view=to;flying=false;draw();done&&done()};
   if(calm.matches){flying=false;world.classList.add("cut");view=to;draw();requestAnimationFrame(()=>world.classList.remove("cut"));done&&done();return}
   const p=flight(view,to);if(p.S<1e-4)return end();
-  const ms=clamp(p.S*620,450,2600)/(deck.speed||1);let t0;flying=true;
+  const ms=clamp(p.S*620,450,2600)/(deck.speed||1);let t0;flying=true;const hold=within(view)&&within(to)?inside:v=>v;
   // Interrupting a flight starts the new one at speed, so it never stalls.
   const ease=cutIn?t=>1-(1-t)**3:t=>t<.5?4*t**3:1-(2-2*t)**3/2;
-  const tick=now=>{t0??=now;const t=(now-t0)/ms;if(t>=1)return end();view=p.at(ease(t));draw();raf=requestAnimationFrame(tick)};
+  const tick=now=>{t0??=now;const t=(now-t0)/ms;if(t>=1)return end();view=hold(p.at(ease(t)));draw();raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
 }
 

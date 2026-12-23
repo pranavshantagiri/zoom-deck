@@ -1,0 +1,175 @@
+{
+  "title": "The box that shrank the world",
+  "style": {
+    "base": "signal",
+    "bg": "#ffffff",
+    "ink": "#10202c",
+    "bold": "#f7b500",
+    "boldInk": "#10202c",
+    "accent": "#d5301a",
+    "soft": "#c3ccd3",
+    "heading": "Impact",
+    "body": "Segoe UI"
+  },
+  "slides": [
+    {
+      "kind": "cover",
+      "title": "The box that shrank the world",
+      "text": "How a steel crate made shipping cheap",
+      "image": "cover.jpg",
+      "alt": "A red shipping container hanging from a crane against yellow",
+      "notes": "Everyone has seen one. Almost nobody has thought about one. This is the story of the most boring object that ever changed the world."
+    },
+    {
+      "kind": "number",
+      "number": "194,582",
+      "title": "separate things on one ship",
+      "text": "Crates, barrels, sacks and cartons, counted aboard the SS Warrior in 1954. Dockers handled them one by one.",
+      "image": "pile.jpg",
+      "alt": "Two dockers beside a pile of crates, barrels, sacks and rolled carpets",
+      "source": "Marc Levinson, The Box (Princeton University Press)",
+      "notes": "The Warrior sailed from Brooklyn to Bremerhaven, and researchers counted every piece. Ask people to imagine carrying them."
+    },
+    {
+      "kind": "section",
+      "title": "Then a trucker tried 58 boxes",
+      "text": "26 April 1956. The Ideal X leaves Newark for Houston.",
+      "image": "ship.jpg",
+      "alt": "A model of a cargo ship with 58 coloured containers on its deck",
+      "notes": "Malcom McLean owned a trucking company. He put 58 truck bodies on the deck of an old tanker. The model has exactly 58; count them."
+    },
+    {
+      "kind": "chart",
+      "tone": "bold",
+      "title": "Loading a ton got 37 times cheaper",
+      "chart": {
+        "type": "bar",
+        "labels": [
+          "By hand",
+          "In a box"
+        ],
+        "series": {
+          "Dollars per ton, 1956": [
+            5.83,
+            0.158
+          ]
+        },
+        "prefix": "$",
+        "highlight": "In a box"
+      },
+      "source": "Marc Levinson, The Box (Princeton University Press)",
+      "notes": "5 dollars 83 against 15.8 cents. Pause here. This is the slide that matters."
+    },
+    {
+      "kind": "columns",
+      "title": "The box moves. What’s inside doesn’t",
+      "columns": [
+        {
+          "title": "Road",
+          "text": "Locked at the factory.",
+          "image": "lorry.jpg",
+          "alt": "The red container on a lorry"
+        },
+        {
+          "title": "Rail",
+          "text": "Same box, new wheels.",
+          "image": "train.jpg",
+          "alt": "The red container on a train"
+        },
+        {
+          "title": "Sea",
+          "text": "Opened by the buyer.",
+          "image": "deck.jpg",
+          "alt": "The red container on a ship’s deck"
+        }
+      ],
+      "notes": "It’s the same red box in each picture. That is the whole invention: nobody unpacks it on the way."
+    },
+    {
+      "kind": "steps",
+      "tone": "dark",
+      "title": "Four moves, and nobody touches the goods",
+      "steps": [
+        {
+          "title": "Lock",
+          "text": "The sender packs the box and seals the doors."
+        },
+        {
+          "title": "Lift",
+          "text": "A crane takes hold of its four top corners."
+        },
+        {
+          "title": "Stack",
+          "text": "Boxes rest on their corner posts, one on another."
+        },
+        {
+          "title": "Deliver",
+          "text": "A lorry takes it to the door, still sealed."
+        }
+      ],
+      "notes": "The corners are the clever part. Every crane, ship and lorry can hold the same four corners."
+    },
+    {
+      "kind": "chart",
+      "title": "So ships grew to fit the boxes",
+      "text": "Boxes the largest container ship could carry",
+      "chart": {
+        "type": "column",
+        "labels": [
+          "1956",
+          "1972",
+          "2014",
+          "2023"
+        ],
+        "series": {
+          "Boxes": [
+            58,
+            2400,
+            19100,
+            24346
+          ]
+        },
+        "highlight": "2023"
+      },
+      "source": "Ideal X carried 58 boxes; later ships are counted in 20-foot boxes (TEU). Wikipedia; Freightwaves",
+      "notes": "58 is there. It’s just too small to see."
+    },
+    {
+      "kind": "table",
+      "tone": "dark",
+      "title": "Same idea, bigger ship",
+      "table": [
+        [
+          "",
+          "Ideal X",
+          "MSC Irina"
+        ],
+        [
+          "Year",
+          "1956",
+          "2023"
+        ],
+        [
+          "Boxes",
+          "58",
+          "24,346"
+        ],
+        [
+          "Length",
+          "160 m",
+          "400 m"
+        ]
+      ],
+      "source": "Wikipedia. MSC Irina’s boxes are 20-foot units (TEU)",
+      "notes": "Sixty-seven years apart."
+    },
+    {
+      "kind": "end",
+      "title": "It’s only a steel box",
+      "text": "That was the clever part.",
+      "image": "end.jpg",
+      "alt": "A tall stack of dark containers with one red one in the middle",
+      "notes": "Leave this up for questions."
+    }
+  ]
+}

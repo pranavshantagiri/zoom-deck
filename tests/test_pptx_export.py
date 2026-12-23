@@ -52,6 +52,19 @@ class Export(unittest.TestCase):
         self.assertEqual([x.shapes.title.text for x in s], ["Test", "One", "Two", "One", "Test"])
         self.assertEqual([x.notes_slide.notes_text_frame.text for x in s], ["Hello all", "Say this", "", "Say this", "Hello all"])
 
+    def test_close_picture_appears_on_landing_only_where_the_canvas_is_soft(self):
+        for f in self.deck["frames"]:
+            f["close"] = "pic.png"
+        self.deck["frames"].append({"id": "wide", "title": "Wide", "x": 0, "y": 0, "w": 6400, "close": "world.png"})
+        Image.new("RGB", (1920, 1080), "#336699").save(self.dir / "world.png")
+        self.deck["path"] = ["one", "wide"]
+        one, wide = self.export().slides
+        close = next(s for s in one.shapes if s.name == "!!close one")
+        self.assertEqual([s.name for s in one.shapes][:2], ["!!canvas", "!!close one"])
+        self.assertIn(f'<p:spTgt spid="{close.shape_id}"/>'.encode(), one.part.blob)
+        self.assertIn(b'nodeType="afterEffect"', one.part.blob)
+        self.assertFalse(any(s.name.startswith("!!close") for s in wide.shapes))
+
     def test_text_is_editable_text(self):
         one = self.export().slides[1]
         runs = [r for sh in one.shapes if sh.has_text_frame for p in sh.text_frame.paragraphs for r in p.runs]
